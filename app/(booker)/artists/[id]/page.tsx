@@ -6,6 +6,7 @@ import { EquipmentPlanner, type MiniSupplier } from "./equipment-planner"
 import { EquipmentSelectionProvider } from "./equipment-selection"
 import { getArtist, getArtistReviews, getPublicShows, getDjPosts } from "@/lib/data/artists"
 import { DjFeed } from "@/components/dj-feed"
+import { ForYouComposer, type ShareableGig } from "@/app/(artist)/profile/for-you-composer"
 import { DjTierBadge } from "@/components/dj-tier-badge"
 import { getSuppliers, type Supplier } from "@/lib/data/suppliers"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -86,6 +87,25 @@ export default async function ArtistPage({
     canModerate && artistUserId
       ? await blocksByViewer(profile!.id, artistUserId)
       : false
+
+  // Bekijkt de DJ zijn eigen profiel? Dan tonen we de For You composer hier, zodat
+  // hij direct vanaf zijn profiel kan posten (zoals op social media). Bezoekers
+  // zien alleen de posts.
+  const isOwner = !!profile && !!artistUserId && profile.id === artistUserId
+  let ownerGigs: ShareableGig[] = []
+  if (isOwner) {
+    const { data: ownerBk } = await supabase
+      .from("bookings")
+      .select("id, city, event_date")
+      .eq("artist_id", artist.id)
+      .in("status", ["accepted", "paid", "completed"])
+      .order("event_date", { ascending: false })
+      .limit(20)
+    ownerGigs = (ownerBk ?? []).map((b) => ({
+      id: b.id,
+      label: [b.city, b.event_date].filter(Boolean).join(" · "),
+    }))
+  }
 
   // Reeds bevestigde boekingen (alleen tijden, geen PII) per dag, zodat de boeker
   // ziet welke tijdvakken al bezet zijn en die niet dubbel boekt.
@@ -336,18 +356,24 @@ export default async function ArtistPage({
               </section>
             )}
 
-            {posts.length > 0 && (
+            {(posts.length > 0 || isOwner) && (
               <section className="rounded-2xl border border-border bg-surface p-5">
                 <h2 className="text-base font-semibold tracking-tight">
                   {t.profile.forYouHeading}
                 </h2>
+                {isOwner && profile && (
+                  <div className="mt-3">
+                    <ForYouComposer userId={profile.id} gigs={ownerGigs} />
+                  </div>
+                )}
                 <DjFeed
                   posts={posts}
                   locale={locale}
                   hideHeading
+                  manage={isOwner}
                   labels={{
                     heading: t.profile.forYouHeading,
-                    empty: t.profile.forYouEmptyPublic,
+                    empty: isOwner ? t.profile.forYouEmptyOwn : t.profile.forYouEmptyPublic,
                     gig: t.profile.forYouGigLabel,
                     remove: t.profile.forYouRemove,
                   }}
