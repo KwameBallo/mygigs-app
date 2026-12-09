@@ -1,14 +1,11 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Stars } from "@/components/stars"
-import { BookForm } from "./book-form"
-import { EquipmentPlanner, type MiniSupplier } from "./equipment-planner"
-import { EquipmentSelectionProvider } from "./equipment-selection"
 import { getArtist, getArtistReviews, getPublicShows, getDjPosts } from "@/lib/data/artists"
 import { DjFeed } from "@/components/dj-feed"
 import { ForYouComposer, type ShareableGig } from "@/app/(artist)/profile/for-you-composer"
 import { DjTierBadge } from "@/components/dj-tier-badge"
-import { getSuppliers, type Supplier } from "@/lib/data/suppliers"
+import { formatEuro } from "@/lib/utils/pricing"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { getViewer } from "@/lib/auth"
 import { formatFollowers } from "@/lib/utils/format"
@@ -54,25 +51,11 @@ export default async function ArtistPage({
     getDjPosts(id),
     getViewer(),
   ])
-  const { profile, emailConfirmed } = viewer
+  const { profile } = viewer
 
   if (!artist) notFound()
 
-  // Beschikbare dagen van de DJ (agenda). Beperkt de datumkeuze in het formulier.
   const supabase = await createAdminClient()
-  const todayStr = new Date().toISOString().slice(0, 10)
-  const { data: availRows } = await supabase
-    .from("artist_availability")
-    .select("date, start_time, end_time")
-    .eq("artist_id", artist.id)
-    .eq("status", "available")
-    .gte("date", todayStr)
-    .order("date", { ascending: true })
-  const availability = (availRows ?? []).map((r) => ({
-    date: r.date,
-    start: r.start_time ?? null,
-    end: r.end_time ?? null,
-  }))
 
   // Melden/blokkeren (UGC-moderatie). Alleen voor een ingelogde boeker die niet
   // de DJ zelf is.
@@ -107,23 +90,6 @@ export default async function ArtistPage({
     }))
   }
 
-  // Reeds bevestigde boekingen (alleen tijden, geen PII) per dag, zodat de boeker
-  // ziet welke tijdvakken al bezet zijn en die niet dubbel boekt.
-  const { data: djBookings } = await supabase
-    .from("bookings")
-    .select("event_date, start_time, end_time")
-    .eq("artist_id", artist.id)
-    .in("status", ["accepted", "paid", "completed"])
-    .gte("event_date", todayStr)
-  const bookedByDate: Record<string, { start: string; end: string }[]> = {}
-  for (const bk of djBookings ?? []) {
-    if (!bk.start_time || !bk.end_time) continue
-    ;(bookedByDate[bk.event_date] ??= []).push({
-      start: bk.start_time.slice(0, 5),
-      end: bk.end_time.slice(0, 5),
-    })
-  }
-
   const errorMessage =
     error === "unavailable"
       ? d.errUnavailable
@@ -136,37 +102,6 @@ export default async function ArtistPage({
               ? "Je kunt deze DJ niet boeken omdat er een blokkade is."
               : "You cannot book this DJ because of a block."
             : null
-
-  // Btw-status van de DJ (via service-role; artist_billing is owner-only). Bepaalt
-  // of een zakelijke boeking btw krijgt, nodig voor de juiste prijsweergave.
-  const { data: djBilling } = await createAdminClient()
-    .from("artist_billing")
-    .select("is_vat_registered")
-    .eq("artist_id", artist.id)
-    .maybeSingle()
-  const djVatRegistered = djBilling?.is_vat_registered ?? false
-
-  // Verhuur aanbieden zodra de DJ minstens één geluid- of licht-item mist.
-  const SOUND_ITEMS = ["Microfoon", "Draaitafel", "Speakers", "Bass"]
-  const items = artist.equipment_items ?? []
-  const missingSound = SOUND_ITEMS.some((i) => !items.includes(i))
-  const missingLight = !items.includes("Verlichting")
-  const [soundSuppliers, lightSuppliers] = await Promise.all([
-    missingSound ? getSuppliers({ category: "sound" }) : Promise.resolve<Supplier[]>([]),
-    missingLight ? getSuppliers({ category: "light" }) : Promise.resolve<Supplier[]>([]),
-  ])
-  const toMini = (s: Supplier): MiniSupplier => ({
-    id: s.id,
-    name: s.name,
-    city: s.city,
-    day_rate: s.day_rate,
-    image_url: s.image_url,
-  })
-
-  // Huurprijzen van de apparatuur die de DJ meeneemt (de consument kiest
-  // hieruit; alleen het gekozene telt in de prijs).
-  const equipmentPrices: Record<string, number> =
-    (artist.equipment_prices as Record<string, number> | null) ?? {}
 
   const initials = artist.stage_name
     .split(" ")
@@ -229,9 +164,8 @@ export default async function ArtistPage({
         </div>
       )}
 
-      <EquipmentSelectionProvider prices={equipmentPrices}>
-        {/* Kop: cover + overlappende profielfoto, LinkedIn-stijl. */}
-        <div className="mt-4 overflow-hidden rounded-3xl border border-border bg-surface">
+      {/* Kop: cover + overlappende profielfoto, LinkedIn-stijl. */}
+      <div className="mt-4 overflow-hidden rounded-3xl border border-border bg-surface">
           <div className="brand-glow h-28 w-full sm:h-36" />
           <div className="px-5 pb-5 sm:px-6 sm:pb-6">
             <div className="-mt-12 flex items-end justify-between sm:-mt-14">
@@ -249,12 +183,12 @@ export default async function ArtistPage({
                   </div>
                 )}
               </div>
-              <a
-                href="#boeken"
+              <Link
+                href={`/artists/${artist.id}/boeken`}
                 className="mb-1 rounded-full bg-brand px-6 py-2.5 text-sm font-medium text-black transition hover:bg-brand-strong"
               >
                 {d.bookCta}
-              </a>
+              </Link>
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -434,37 +368,22 @@ export default async function ArtistPage({
 
           {/* Rechter kolom: boeken + shows */}
           <aside className="flex flex-col gap-4 lg:self-start">
-            <div id="boeken" className="scroll-mt-4 rounded-2xl border border-border bg-surface p-5">
-              <h2 className="mb-3 text-base font-semibold tracking-tight">
+            <div className="rounded-2xl border border-border bg-surface p-5">
+              <h2 className="text-base font-semibold tracking-tight">
                 {d.bookHeading}
               </h2>
-              <EquipmentPlanner
-                equipmentItems={artist.equipment_items ?? []}
-                equipmentPrices={equipmentPrices}
-                equipmentText={artist.equipment}
-                soundSuppliers={soundSuppliers.slice(0, 3).map(toMini)}
-                lightSuppliers={lightSuppliers.slice(0, 3).map(toMini)}
-              />
-              <div className="mt-4">
-                <BookForm
-                  artistId={artist.id}
-                  baseGage={artist.base_gage}
-                  djVatRegistered={djVatRegistered}
-                  isLoggedIn={!!profile}
-                  emailConfirmed={emailConfirmed}
-                  availability={availability}
-                  bookedByDate={bookedByDate}
-                  company={
-                    profile
-                      ? {
-                          name: profile.company_name,
-                          vat: profile.vat_number,
-                          email: profile.invoice_email,
-                        }
-                      : undefined
-                  }
-                />
-              </div>
+              <p className="mt-2 text-sm text-muted">
+                {d.bookFrom.replace("{price}", formatEuro(artist.base_gage))}
+              </p>
+              <Link
+                href={`/artists/${artist.id}/boeken`}
+                className="mt-4 block rounded-full bg-brand px-6 py-3 text-center font-medium text-black transition hover:bg-brand-strong"
+              >
+                {d.bookCta}
+              </Link>
+              <p className="mt-2 text-center text-xs text-muted">
+                {t.booking.escrowNote}
+              </p>
             </div>
 
             <section className="rounded-2xl border border-border bg-surface p-5">
@@ -501,7 +420,6 @@ export default async function ArtistPage({
             </section>
           </aside>
         </div>
-      </EquipmentSelectionProvider>
     </main>
   )
 }
