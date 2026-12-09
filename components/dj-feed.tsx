@@ -86,14 +86,22 @@ export function DjFeed({
               <p className="mt-3 whitespace-pre-line leading-relaxed">{post.body}</p>
             )}
 
-            {post.image_url && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={post.image_url}
-                alt=""
-                className="mt-3 w-full rounded-xl border border-border object-cover"
-              />
-            )}
+            {post.image_url &&
+              (post.media_kind === "video" ? (
+                <video
+                  src={post.image_url}
+                  controls
+                  playsInline
+                  className="mt-3 max-h-[70vh] w-full rounded-xl border border-border bg-black object-contain"
+                />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={post.image_url}
+                  alt=""
+                  className="mt-3 max-h-[70vh] w-full rounded-xl border border-border object-contain"
+                />
+              ))}
           </article>
         ))}
       </div>

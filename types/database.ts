@@ -1144,6 +1144,7 @@ export type Database = {
           image_url: string | null
           kind: string
           location: string | null
+          media_kind: string
         }
         Insert: {
           artist_id: string
@@ -1157,6 +1158,7 @@ export type Database = {
           image_url?: string | null
           kind?: string
           location?: string | null
+          media_kind?: string
         }
         Update: {
           artist_id?: string
@@ -1170,6 +1172,7 @@ export type Database = {
           image_url?: string | null
           kind?: string
           location?: string | null
+          media_kind?: string
         }
         Relationships: [
           {

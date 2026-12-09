@@ -22,7 +22,7 @@ export function ForYouComposer({
   const [body, setBody] = useState("")
   const [gigBody, setGigBody] = useState("")
   const [gigId, setGigId] = useState("")
-  const [image, setImage] = useState<{ url: string; path: string } | null>(null)
+  const [image, setImage] = useState<{ url: string; path: string; kind: "photo" | "video" } | null>(null)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -30,6 +30,12 @@ export function ForYouComposer({
 
   async function onFile(file: File | undefined) {
     if (!file) return
+    const kind: "photo" | "video" = file.type.startsWith("video") ? "video" : "photo"
+    const maxBytes = kind === "video" ? 50 * 1024 * 1024 : 10 * 1024 * 1024
+    if (file.size > maxBytes) {
+      setError(p.forYouTooLarge)
+      return
+    }
     setUploading(true)
     setError(null)
     try {
@@ -43,7 +49,7 @@ export function ForYouComposer({
         return
       }
       const { data: pub } = supabase.storage.from("media").getPublicUrl(path)
-      setImage({ url: pub.publicUrl, path })
+      setImage({ url: pub.publicUrl, path, kind })
     } finally {
       setUploading(false)
     }
@@ -56,6 +62,7 @@ export function ForYouComposer({
     if (image) {
       fd.set("image_url", image.url)
       fd.set("image_path", image.path)
+      fd.set("media_kind", image.kind)
     }
     startTransition(async () => {
       await createDjPost(fd)
@@ -114,25 +121,32 @@ export function ForYouComposer({
             maxLength={1000}
             className="w-full resize-none rounded-xl border border-border bg-surface-2 px-3 py-2 text-sm outline-none focus:border-brand/50"
           />
-          {image && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={image.url}
-              alt=""
-              className="max-h-48 w-full rounded-xl border border-border object-cover"
-            />
-          )}
+          {image &&
+            (image.kind === "video" ? (
+              <video
+                src={image.url}
+                controls
+                className="max-h-64 w-full rounded-xl border border-border bg-black object-contain"
+              />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={image.url}
+                alt=""
+                className="max-h-64 w-full rounded-xl border border-border object-contain"
+              />
+            ))}
           <div className="flex items-center justify-between gap-3">
             <label className="flex w-fit cursor-pointer items-center gap-2 rounded-full border border-border bg-surface-2 px-4 py-2 text-sm font-medium transition hover:border-brand/50 hover:text-brand">
               <input
                 ref={fileRef}
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm"
                 className="hidden"
                 disabled={uploading || pending}
                 onChange={(e) => onFile(e.target.files?.[0])}
               />
-              {uploading ? p.uploading : p.forYouPhoto}
+              {uploading ? p.uploading : p.forYouMedia}
             </label>
             <button
               type="button"

@@ -55,6 +55,8 @@ export async function createDjPost(formData: FormData) {
   )
   if (!body && !foto.url) return
 
+  const mediaKind = String(formData.get("media_kind") ?? "photo") === "video" ? "video" : "photo"
+
   await supabase.from("dj_posts").insert({
     artist_id: artistId,
     author_id: userId,
@@ -62,6 +64,7 @@ export async function createDjPost(formData: FormData) {
     body: body || null,
     image_url: foto.url,
     image_path: foto.path,
+    media_kind: foto.url ? mediaKind : "photo",
   })
 
   revalidatePath("/profile")
