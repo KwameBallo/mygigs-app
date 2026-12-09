@@ -1131,6 +1131,63 @@ export type Database = {
           },
         ]
       }
+      dj_posts: {
+        Row: {
+          artist_id: string
+          author_id: string
+          body: string | null
+          booking_id: string | null
+          created_at: string
+          event_date: string | null
+          id: string
+          image_path: string | null
+          image_url: string | null
+          kind: string
+          location: string | null
+        }
+        Insert: {
+          artist_id: string
+          author_id: string
+          body?: string | null
+          booking_id?: string | null
+          created_at?: string
+          event_date?: string | null
+          id?: string
+          image_path?: string | null
+          image_url?: string | null
+          kind?: string
+          location?: string | null
+        }
+        Update: {
+          artist_id?: string
+          author_id?: string
+          body?: string | null
+          booking_id?: string | null
+          created_at?: string
+          event_date?: string | null
+          id?: string
+          image_path?: string | null
+          image_url?: string | null
+          kind?: string
+          location?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dj_posts_artist_id_fkey"
+            columns: ["artist_id"]
+            isOneToOne: false
+            referencedRelation: "artists"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dj_posts_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_artists: {
         Row: {
           artist_id: string

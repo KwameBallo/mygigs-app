@@ -256,3 +256,18 @@ export async function getArtistReviews(artistId: string) {
     .limit(10)
   return data ?? []
 }
+
+export type DjPost = Tables<"dj_posts">
+
+// De For You feed van een DJ: eigen posts en gedeelde optredens, nieuwste eerst.
+// Openbaar leesbaar (RLS staat select voor iedereen toe).
+export async function getDjPosts(artistId: string, limit = 30): Promise<DjPost[]> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from("dj_posts")
+    .select("*")
+    .eq("artist_id", artistId)
+    .order("created_at", { ascending: false })
+    .limit(limit)
+  return data ?? []
+}

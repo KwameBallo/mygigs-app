@@ -4,7 +4,8 @@ import { Stars } from "@/components/stars"
 import { BookForm } from "./book-form"
 import { EquipmentPlanner, type MiniSupplier } from "./equipment-planner"
 import { EquipmentSelectionProvider } from "./equipment-selection"
-import { getArtist, getArtistReviews, getPublicShows } from "@/lib/data/artists"
+import { getArtist, getArtistReviews, getPublicShows, getDjPosts } from "@/lib/data/artists"
+import { DjFeed } from "@/components/dj-feed"
 import { DjTierBadge } from "@/components/dj-tier-badge"
 import { getSuppliers, type Supplier } from "@/lib/data/suppliers"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -45,10 +46,11 @@ export default async function ArtistPage({
   const { error } = await searchParams
   const { locale, t } = await getI18n()
   const d = dict[locale]
-  const [artist, reviews, shows, viewer] = await Promise.all([
+  const [artist, reviews, shows, posts, viewer] = await Promise.all([
     getArtist(id),
     getArtistReviews(id),
     getPublicShows(id),
+    getDjPosts(id),
     getViewer(),
   ])
   const { profile, emailConfirmed } = viewer
@@ -308,6 +310,17 @@ export default async function ArtistPage({
                 )}
               </div>
             </div>
+
+            <DjFeed
+              posts={posts}
+              locale={locale}
+              labels={{
+                heading: t.profile.forYouHeading,
+                empty: t.profile.forYouEmptyPublic,
+                gig: t.profile.forYouGigLabel,
+                remove: t.profile.forYouRemove,
+              }}
+            />
 
             {reviews.length > 0 && (
               <section className="mt-8">

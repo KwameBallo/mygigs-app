@@ -2,11 +2,13 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { getI18n } from "@/lib/i18n"
-import { getGenres } from "@/lib/data/artists"
+import { getGenres, getDjPosts } from "@/lib/data/artists"
 import { PROVINCES } from "@/lib/utils/provinces"
 import { saveArtistProfile, saveArtistBilling } from "./actions"
 import { GenrePicker } from "./genre-picker"
 import { MediaManager } from "./media-manager"
+import { ForYouComposer, type ShareableGig } from "./for-you-composer"
+import { DjFeed } from "@/components/dj-feed"
 import { AvatarUploader } from "./avatar-uploader"
 import { RulesAccept } from "./rules-accept"
 import { HOUSE_RULES_VERSION } from "@/lib/rules"
@@ -35,7 +37,7 @@ export default async function ProfilePage({
     .maybeSingle()
   if (me?.role !== "artist" && me?.role !== "both") redirect("/dj-aanvraag")
 
-  const { t } = await getI18n()
+  const { locale, t } = await getI18n()
   const p = t.profile
   const d = t.dashboard
 
@@ -47,6 +49,8 @@ export default async function ProfilePage({
   let selectedGenres: number[] = []
   const rates: Record<string, number> = {}
   let media: { id: string; url: string; kind: string; path: string | null }[] = []
+  let posts: Awaited<ReturnType<typeof getDjPosts>> = []
+  let gigs: ShareableGig[] = []
   let billing: {
     invoice_name: string | null
     invoice_address: string | null
@@ -55,7 +59,7 @@ export default async function ProfilePage({
     is_vat_registered: boolean
   } | null = null
   if (artist) {
-    const [{ data: ag }, { data: pr }, { data: md }, { data: bl }] =
+    const [{ data: ag }, { data: pr }, { data: md }, { data: bl }, feed, { data: bk }] =
       await Promise.all([
         supabase.from("artist_genres").select("genre_id").eq("artist_id", artist.id),
         supabase
@@ -72,10 +76,25 @@ export default async function ProfilePage({
           .select("invoice_name, invoice_address, kvk_number, vat_number, is_vat_registered")
           .eq("artist_id", artist.id)
           .maybeSingle(),
+        getDjPosts(artist.id),
+        // Deelbare optredens: alleen bevestigde eigen boekingen, en alleen stad
+        // en datum (geen klantgegevens, AVG).
+        supabase
+          .from("bookings")
+          .select("id, city, event_date")
+          .eq("artist_id", artist.id)
+          .in("status", ["accepted", "paid", "completed"])
+          .order("event_date", { ascending: false })
+          .limit(20),
       ])
     selectedGenres = (ag ?? []).map((r) => r.genre_id)
     for (const r of pr ?? []) rates[r.province] = r.gage
     media = md ?? []
+    posts = feed
+    gigs = (bk ?? []).map((b) => ({
+      id: b.id,
+      label: [b.city, b.event_date].filter(Boolean).join(" · "),
+    }))
     billing = bl
   }
   // Val terug op de primaire genre_id als er nog geen meervoudige genres zijn.
@@ -293,6 +312,26 @@ export default async function ProfilePage({
           <h2 className="text-sm font-medium">{p.mediaHeading}</h2>
           <p className="mb-3 mt-0.5 text-xs text-muted">{p.mediaHint}</p>
           <MediaManager artistId={artist.id} userId={user.id} initial={media} />
+        </section>
+      )}
+
+      {artist && (
+        <section className="mt-8">
+          <h2 className="text-sm font-medium">{p.forYouHeading}</h2>
+          <p className="mb-3 mt-0.5 text-xs text-muted">{p.forYouHint}</p>
+          <ForYouComposer userId={user.id} gigs={gigs} />
+          <DjFeed
+            posts={posts}
+            locale={locale}
+            manage
+            hideHeading
+            labels={{
+              heading: p.forYouHeading,
+              empty: p.forYouEmptyOwn,
+              gig: p.forYouGigLabel,
+              remove: p.forYouRemove,
+            }}
+          />
         </section>
       )}
 
