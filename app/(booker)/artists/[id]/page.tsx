@@ -166,7 +166,7 @@ export default async function ArtistPage({
 
       {/* Kop: cover + overlappende profielfoto, LinkedIn-stijl. */}
       <div className="mt-4 overflow-hidden rounded-3xl border border-border bg-surface">
-          <div className="brand-glow h-28 w-full sm:h-36" />
+          <div className="profile-cover h-28 w-full sm:h-36" />
           <div className="px-5 pb-5 sm:px-6 sm:pb-6">
             <div className="-mt-12 flex items-end justify-between sm:-mt-14">
               <div className="h-24 w-24 overflow-hidden rounded-3xl border-4 border-surface bg-surface-2 sm:h-28 sm:w-28">

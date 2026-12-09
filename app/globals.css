@@ -64,6 +64,22 @@ body {
     );
 }
 
+/* Coverbalk bovenaan het DJ-profiel: warm oranje verloop i.p.v. een leeg vlak. */
+.profile-cover {
+  background:
+    radial-gradient(
+      90% 130% at 12% 0%,
+      color-mix(in srgb, var(--brand) 60%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(
+      115deg,
+      color-mix(in srgb, var(--brand-strong) 45%, transparent),
+      transparent 55%
+    ),
+    var(--surface-2);
+}
+
 /* Leaflet map: dark theme + MyGigs price pins. */
 .leaflet-container {
   background: #e6e6e6;
@@ -209,4 +225,20 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 @media (prefers-reduced-motion: no-preference) {
   .onb-spot { animation: onbPulse 1.8s ease-out infinite; }
   .onb-finger { animation: onbBounce 1s ease-in-out infinite; }
+}
+
+/* De ster draait binnen bij het openen: anderhalve slag terwijl hij van klein
+   naar groot schaalt en infadet. Eenmalig, geen eindeloze doordraai. */
+@keyframes starIntro {
+  0% { transform: rotate(-540deg) scale(0.2); opacity: 0; }
+  70% { opacity: 1; }
+  100% { transform: rotate(0deg) scale(1); opacity: 1; }
+}
+.star-intro {
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .star-intro {
+    animation: starIntro 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 }
