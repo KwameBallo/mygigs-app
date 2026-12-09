@@ -20,6 +20,16 @@ const nl = {
     "jan", "feb", "mrt", "apr", "mei", "jun",
     "jul", "aug", "sep", "okt", "nov", "dec",
   ],
+  aboutHeading: "Over",
+  mediaHeading: "Media",
+  bookHeading: "Boeken",
+  bookCta: "Boeken",
+  statReviews: "reviews",
+  statBookings: "boekingen",
+  tenureLabel: "op MyGigs",
+  tenureYears: "{n} jr",
+  tenureMonths: "{n} mnd",
+  tenureNew: "Nieuw",
 
   // equipment-planner.tsx
   equipmentHeading: "Apparatuur",
@@ -84,6 +94,16 @@ const en: typeof nl = {
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
   ],
+  aboutHeading: "About",
+  mediaHeading: "Media",
+  bookHeading: "Book",
+  bookCta: "Book",
+  statReviews: "reviews",
+  statBookings: "bookings",
+  tenureLabel: "on MyGigs",
+  tenureYears: "{n} yr",
+  tenureMonths: "{n} mo",
+  tenureNew: "New",
 
   // equipment-planner.tsx
   equipmentHeading: "Equipment",

@@ -163,174 +163,233 @@ export default async function ArtistPage({
     { label: "Mixcloud", url: artist.mixcloud_url },
   ].filter((l) => l.url)
 
+  // Portfolio van de DJ voor de Media-sectie (via service-role; openbaar bedoeld).
+  const { data: mediaRows } = await createAdminClient()
+    .from("artist_media")
+    .select("id, url, kind")
+    .eq("artist_id", artist.id)
+    .order("created_at", { ascending: false })
+    .limit(9)
+  const media = mediaRows ?? []
+
+  // "op MyGigs": hoe lang de DJ er al is, voor de vertrouwensbalk.
+  const createdAt = (artist as { created_at?: string | null }).created_at
+  const tenure = (() => {
+    if (!createdAt) return d.tenureNew
+    const months = Math.floor(
+      (Date.now() - new Date(createdAt).getTime()) / (1000 * 60 * 60 * 24 * 30),
+    )
+    if (months >= 12) return d.tenureYears.replace("{n}", String(Math.floor(months / 12)))
+    if (months >= 1) return d.tenureMonths.replace("{n}", String(months))
+    return d.tenureNew
+  })()
+
+  const headline = [artist.genres?.name].filter(Boolean).join(" · ")
+
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
+    <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-4 sm:px-6">
+      <div className="flex items-center justify-between">
         <Link href="/discover" className="text-sm text-muted hover:text-foreground">
           {d.backToDiscover}
         </Link>
-
-        {errorMessage && (
-          <div className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-            {errorMessage}
-          </div>
+        {canModerate && (
+          <ReportBlock
+            locale={locale}
+            targetType="artist"
+            targetId={artist.id}
+            reportedUserId={artistUserId}
+            initialBlocked={blockedArtist}
+          />
         )}
+      </div>
 
-        <EquipmentSelectionProvider prices={equipmentPrices}>
-        <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[1.6fr_1fr]">
-          <div>
-            <div className="overflow-hidden rounded-3xl border border-border bg-surface">
-              <div className="relative aspect-[4/3] overflow-hidden bg-surface-2 sm:aspect-[16/9]">
+      {errorMessage && (
+        <div className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          {errorMessage}
+        </div>
+      )}
+
+      <EquipmentSelectionProvider prices={equipmentPrices}>
+        {/* Kop: cover + overlappende profielfoto, LinkedIn-stijl. */}
+        <div className="mt-4 overflow-hidden rounded-3xl border border-border bg-surface">
+          <div className="brand-glow h-28 w-full sm:h-36" />
+          <div className="px-5 pb-5 sm:px-6 sm:pb-6">
+            <div className="-mt-12 flex items-end justify-between sm:-mt-14">
+              <div className="h-24 w-24 overflow-hidden rounded-3xl border-4 border-surface bg-surface-2 sm:h-28 sm:w-28">
                 {artist.avatar_url ? (
-                  <>
-                    {/* Vervaagde vulling: dezelfde foto, zodat de zijkanten van
-                        een staande foto niet leeg/afgesneden ogen. */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={artist.avatar_url}
-                      alt=""
-                      aria-hidden
-                      className="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl"
-                    />
-                    {/* De volledige foto, nooit afgesneden. */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={artist.avatar_url}
-                      alt={artist.stage_name}
-                      className="relative h-full w-full object-contain"
-                    />
-                  </>
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={artist.avatar_url}
+                    alt={artist.stage_name}
+                    className="h-full w-full object-cover"
+                  />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-6xl font-semibold text-muted">
+                  <div className="flex h-full w-full items-center justify-center text-3xl font-semibold text-muted">
                     {initials}
                   </div>
                 )}
               </div>
-              <div className="p-6">
-                {canModerate && (
-                  <div className="mb-3 flex justify-end">
-                    <ReportBlock
-                      locale={locale}
-                      targetType="artist"
-                      targetId={artist.id}
-                      reportedUserId={artistUserId}
-                      initialBlocked={blockedArtist}
-                    />
-                  </div>
-                )}
-                <div className="flex flex-wrap items-center gap-3">
-                  <h1 className="text-3xl font-semibold tracking-tight">
-                    {artist.stage_name}
-                  </h1>
-                  {artist.tier && (
-                    <DjTierBadge
-                      tier={artist.tier}
-                      label={t.djTier[artist.tier.key]}
-                    />
-                  )}
-                  {artist.verified && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-medium text-black">
-                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor">
-                        <path d="m12 1 2.4 1.8 3 .1 1 2.8 2.4 1.7-.8 2.9.8 2.9-2.4 1.7-1 2.8-3 .1L12 23l-2.4-1.8-3-.1-1-2.8L3.2 16l.8-2.9-.8-2.9 2.4-1.7 1-2.8 3-.1L12 1Z" />
-                        <path d="m8.5 12 2.3 2.3 4.7-4.7" fill="none" stroke="#facc15" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                      {d.verified}
-                    </span>
-                  )}
-                  {artist.genres && (
-                    <span className="rounded-full bg-surface-2 px-3 py-1 text-xs font-medium text-muted">
-                      {artist.genres.name}
-                    </span>
-                  )}
-                  {artist.online && (
-                    <span className="inline-flex items-center gap-1.5 text-xs text-muted">
-                      <span className="h-1.5 w-1.5 rounded-full bg-green-400" />
-                      {d.online}
-                    </span>
-                  )}
-                </div>
-                <div className="mt-3 flex flex-wrap items-center gap-4 text-sm text-muted">
-                  <Stars rating={artist.rating} count={artist.reviews_count} />
-                  {artist.home_city && <span>{artist.home_city}</span>}
-                  {artist.total_bookings > 0 && (
-                    <span className="font-medium text-foreground">
-                      {d.bookedViaMyGigs.replace("{n}", String(artist.total_bookings))}
-                    </span>
-                  )}
-                  {artist.response_minutes != null && (
-                    <span>
-                      {d.responds.replace(
-                        "{r}",
-                        formatResponse(artist.response_minutes, d),
-                      )}
-                    </span>
-                  )}
-                  {artist.instagram_followers > 0 && (
-                    <span>
-                      {d.followersInstagram.replace(
-                        "{n}",
-                        formatFollowers(artist.instagram_followers),
-                      )}
-                    </span>
-                  )}
-                  {artist.tiktok_followers > 0 && (
-                    <span>
-                      {d.followersTiktok.replace(
-                        "{n}",
-                        formatFollowers(artist.tiktok_followers),
-                      )}
-                    </span>
-                  )}
-                </div>
-                {artist.bio && (
-                  <p className="mt-5 whitespace-pre-line leading-relaxed text-muted">
-                    {artist.bio}
-                  </p>
-                )}
-                <EquipmentPlanner
-                  equipmentItems={artist.equipment_items ?? []}
-                  equipmentPrices={equipmentPrices}
-                  equipmentText={artist.equipment}
-                  soundSuppliers={soundSuppliers.slice(0, 3).map(toMini)}
-                  lightSuppliers={lightSuppliers.slice(0, 3).map(toMini)}
-                />
-                {links.length > 0 && (
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {links.map((l) => (
-                      <a
-                        key={l.label}
-                        href={l.url!}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="rounded-full border border-border bg-surface-2 px-4 py-2 text-sm transition hover:border-brand/50"
-                      >
-                        {l.label} ↗
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <a
+                href="#boeken"
+                className="mb-1 rounded-full bg-brand px-6 py-2.5 text-sm font-medium text-black transition hover:bg-brand-strong"
+              >
+                {d.bookCta}
+              </a>
             </div>
 
-            <DjFeed
-              posts={posts}
-              locale={locale}
-              labels={{
-                heading: t.profile.forYouHeading,
-                empty: t.profile.forYouEmptyPublic,
-                gig: t.profile.forYouGigLabel,
-                remove: t.profile.forYouRemove,
-              }}
-            />
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                {artist.stage_name}
+              </h1>
+              {artist.verified && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-brand px-2.5 py-0.5 text-xs font-medium text-black">
+                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor">
+                    <path d="m12 1 2.4 1.8 3 .1 1 2.8 2.4 1.7-.8 2.9.8 2.9-2.4 1.7-1 2.8-3 .1L12 23l-2.4-1.8-3-.1-1-2.8L3.2 16l.8-2.9-.8-2.9 2.4-1.7 1-2.8 3-.1L12 1Z" />
+                    <path d="m8.5 12 2.3 2.3 4.7-4.7" fill="none" stroke="#facc15" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  {d.verified}
+                </span>
+              )}
+              {artist.tier && (
+                <DjTierBadge tier={artist.tier} label={t.djTier[artist.tier.key]} />
+              )}
+            </div>
+
+            {headline && <p className="mt-1 text-sm">{headline}</p>}
+
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+              {artist.home_city && <span>{artist.home_city}</span>}
+              {artist.response_minutes != null && (
+                <>
+                  <span className="h-1 w-1 rounded-full bg-muted" />
+                  <span>
+                    {d.responds.replace("{r}", formatResponse(artist.response_minutes, d))}
+                  </span>
+                </>
+              )}
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              {artist.online && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-green-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-green-400" />
+                  {d.online}
+                </span>
+              )}
+              {artist.instagram_followers > 0 && (
+                <span className="rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-muted">
+                  {d.followersInstagram.replace("{n}", formatFollowers(artist.instagram_followers))}
+                </span>
+              )}
+              {artist.tiktok_followers > 0 && (
+                <span className="rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-muted">
+                  {d.followersTiktok.replace("{n}", formatFollowers(artist.tiktok_followers))}
+                </span>
+              )}
+            </div>
+
+            {links.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {links.map((l) => (
+                  <a
+                    key={l.label}
+                    href={l.url!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full border border-border bg-surface-2 px-3.5 py-1.5 text-sm transition hover:border-brand/50"
+                  >
+                    {l.label} ↗
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Statistiekenbalk: vertrouwen in één oogopslag. */}
+        <div className="mt-4 flex overflow-hidden rounded-2xl border border-border bg-surface">
+          <div className="flex-1 px-3 py-3 text-center">
+            <div className="text-lg font-semibold">{artist.rating.toFixed(1)}★</div>
+            <div className="text-xs text-muted">
+              {artist.reviews_count} {d.statReviews}
+            </div>
+          </div>
+          <div className="flex-1 border-l border-border px-3 py-3 text-center">
+            <div className="text-lg font-semibold">{artist.total_bookings}</div>
+            <div className="text-xs text-muted">{d.statBookings}</div>
+          </div>
+          <div className="flex-1 border-l border-border px-3 py-3 text-center">
+            <div className="text-lg font-semibold">{tenure}</div>
+            <div className="text-xs text-muted">{d.tenureLabel}</div>
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[1.6fr_1fr]">
+          {/* Linker kolom: inhoud */}
+          <div className="flex flex-col gap-4">
+            {artist.bio && (
+              <section className="rounded-2xl border border-border bg-surface p-5">
+                <h2 className="text-base font-semibold tracking-tight">{d.aboutHeading}</h2>
+                <p className="mt-2 whitespace-pre-line leading-relaxed text-muted">
+                  {artist.bio}
+                </p>
+              </section>
+            )}
+
+            {posts.length > 0 && (
+              <section className="rounded-2xl border border-border bg-surface p-5">
+                <h2 className="text-base font-semibold tracking-tight">
+                  {t.profile.forYouHeading}
+                </h2>
+                <DjFeed
+                  posts={posts}
+                  locale={locale}
+                  hideHeading
+                  labels={{
+                    heading: t.profile.forYouHeading,
+                    empty: t.profile.forYouEmptyPublic,
+                    gig: t.profile.forYouGigLabel,
+                    remove: t.profile.forYouRemove,
+                  }}
+                />
+              </section>
+            )}
+
+            {media.length > 0 && (
+              <section className="rounded-2xl border border-border bg-surface p-5">
+                <h2 className="text-base font-semibold tracking-tight">
+                  {d.mediaHeading} <span className="text-muted">· {media.length}</span>
+                </h2>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  {media.map((m) =>
+                    m.kind === "video" ? (
+                      <video
+                        key={m.id}
+                        src={m.url}
+                        className="aspect-square w-full rounded-xl border border-border bg-black object-cover"
+                      />
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        key={m.id}
+                        src={m.url}
+                        alt=""
+                        className="aspect-square w-full rounded-xl border border-border object-cover"
+                      />
+                    ),
+                  )}
+                </div>
+              </section>
+            )}
 
             {reviews.length > 0 && (
-              <section className="mt-8">
-                <h2 className="text-xl font-semibold tracking-tight">{d.reviews}</h2>
-                <div className="mt-4 flex flex-col gap-3">
+              <section className="rounded-2xl border border-border bg-surface p-5">
+                <h2 className="text-base font-semibold tracking-tight">
+                  {d.reviews} <span className="text-muted">· {artist.reviews_count}</span>
+                </h2>
+                <div className="mt-3 flex flex-col divide-y divide-border">
                   {reviews.map((r) => (
-                    <div
-                      key={r.id}
-                      className="rounded-2xl border border-border bg-surface p-4"
-                    >
+                    <div key={r.id} className="py-3 first:pt-0">
                       <div className="flex items-center justify-between">
                         <span className="font-medium">
                           {r.reviewer_name ?? d.anonymous}
@@ -338,7 +397,7 @@ export default async function ArtistPage({
                         <Stars rating={r.rating} />
                       </div>
                       {r.comment && (
-                        <p className="mt-2 text-sm text-muted">{r.comment}</p>
+                        <p className="mt-1.5 text-sm text-muted">{r.comment}</p>
                       )}
                     </div>
                   ))}
@@ -347,50 +406,56 @@ export default async function ArtistPage({
             )}
           </div>
 
-          <aside className="lg:self-start">
-            <BookForm
-              artistId={artist.id}
-              baseGage={artist.base_gage}
-              djVatRegistered={djVatRegistered}
-              isLoggedIn={!!profile}
-              emailConfirmed={emailConfirmed}
-              availability={availability}
-              bookedByDate={bookedByDate}
-              company={
-                profile
-                  ? {
-                      name: profile.company_name,
-                      vat: profile.vat_number,
-                      email: profile.invoice_email,
-                    }
-                  : undefined
-              }
-            />
+          {/* Rechter kolom: boeken + shows */}
+          <aside className="flex flex-col gap-4 lg:self-start">
+            <div id="boeken" className="scroll-mt-4 rounded-2xl border border-border bg-surface p-5">
+              <h2 className="mb-3 text-base font-semibold tracking-tight">
+                {d.bookHeading}
+              </h2>
+              <EquipmentPlanner
+                equipmentItems={artist.equipment_items ?? []}
+                equipmentPrices={equipmentPrices}
+                equipmentText={artist.equipment}
+                soundSuppliers={soundSuppliers.slice(0, 3).map(toMini)}
+                lightSuppliers={lightSuppliers.slice(0, 3).map(toMini)}
+              />
+              <div className="mt-4">
+                <BookForm
+                  artistId={artist.id}
+                  baseGage={artist.base_gage}
+                  djVatRegistered={djVatRegistered}
+                  isLoggedIn={!!profile}
+                  emailConfirmed={emailConfirmed}
+                  availability={availability}
+                  bookedByDate={bookedByDate}
+                  company={
+                    profile
+                      ? {
+                          name: profile.company_name,
+                          vat: profile.vat_number,
+                          email: profile.invoice_email,
+                        }
+                      : undefined
+                  }
+                />
+              </div>
+            </div>
 
-            <section className="mt-6 rounded-3xl border border-border bg-surface p-6">
-              <h2 className="text-lg font-semibold tracking-tight">
+            <section className="rounded-2xl border border-border bg-surface p-5">
+              <h2 className="text-base font-semibold tracking-tight">
                 {d.upcomingShows}
               </h2>
               {shows.length === 0 ? (
-                <p className="mt-3 text-sm text-muted">
-                  {d.noPublicShows}
-                </p>
+                <p className="mt-2 text-sm text-muted">{d.noPublicShows}</p>
               ) : (
-                <ul className="mt-4 flex flex-col gap-3">
+                <ul className="mt-3 flex flex-col gap-3">
                   {shows.map((show) => {
                     const { day, month } = formatShowDate(show.event_date, d.months)
                     return (
-                      <li
-                        key={show.id}
-                        className="flex items-center gap-4 rounded-2xl border border-border bg-surface-2 p-3"
-                      >
-                        <div className="flex h-12 w-12 flex-col items-center justify-center rounded-xl bg-surface text-center">
-                          <span className="text-base font-semibold leading-none">
-                            {day}
-                          </span>
-                          <span className="text-[10px] uppercase text-muted">
-                            {month}
-                          </span>
+                      <li key={show.id} className="flex items-center gap-4">
+                        <div className="flex h-12 w-12 flex-none flex-col items-center justify-center rounded-xl bg-surface-2 text-center">
+                          <span className="text-base font-semibold leading-none">{day}</span>
+                          <span className="text-[10px] uppercase text-muted">{month}</span>
                         </div>
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium">
@@ -410,7 +475,7 @@ export default async function ArtistPage({
             </section>
           </aside>
         </div>
-        </EquipmentSelectionProvider>
+      </EquipmentSelectionProvider>
     </main>
   )
 }
