@@ -57,6 +57,8 @@ export default async function ProfilePage({
     kvk_number: string | null
     vat_number: string | null
     is_vat_registered: boolean
+    payout_iban: string | null
+    payout_holder: string | null
   } | null = null
   if (artist) {
     const [{ data: ag }, { data: pr }, { data: md }, { data: bl }, feed, { data: bk }] =
@@ -73,7 +75,7 @@ export default async function ProfilePage({
           .order("created_at", { ascending: false }),
         supabase
           .from("artist_billing")
-          .select("invoice_name, invoice_address, kvk_number, vat_number, is_vat_registered")
+          .select("invoice_name, invoice_address, kvk_number, vat_number, is_vat_registered, payout_iban, payout_holder")
           .eq("artist_id", artist.id)
           .maybeSingle(),
         getDjPosts(artist.id),
@@ -266,6 +268,34 @@ export default async function ProfilePage({
               <span className="text-sm">{p.billingVatRegistered}</span>
             </label>
             <p className="text-xs text-muted">{p.billingKorNote}</p>
+
+            <div className="mt-2 flex flex-col gap-3 border-t border-border pt-4">
+              <div>
+                <p className="text-sm font-medium">{p.payoutHeading}</p>
+                <p className="mt-0.5 text-xs text-muted">{p.payoutHint}</p>
+              </div>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-xs text-muted">{p.payoutIban}</span>
+                <input
+                  name="payout_iban"
+                  defaultValue={billing?.payout_iban ?? ""}
+                  placeholder="NL00 BANK 0000 0000 00"
+                  autoComplete="off"
+                  className="input h-10"
+                />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-xs text-muted">{p.payoutHolder}</span>
+                <input
+                  name="payout_holder"
+                  defaultValue={billing?.payout_holder ?? ""}
+                  placeholder={p.payoutHolderPlaceholder}
+                  autoComplete="off"
+                  className="input h-10"
+                />
+              </label>
+            </div>
+
             <button
               type="submit"
               className="mt-1 h-11 self-start rounded-full bg-brand px-6 font-medium text-black transition hover:bg-brand-strong"

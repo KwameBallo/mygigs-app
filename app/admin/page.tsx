@@ -186,6 +186,12 @@ export default async function AdminPage({
             {d.leadsLink}
           </Link>
           <Link
+            href="/admin/uitbetalingen"
+            className="rounded-full border border-border px-3 py-1.5 transition hover:border-brand/50"
+          >
+            {locale === "nl" ? "Uitbetalingen" : "Payouts"}
+          </Link>
+          <Link
             href="/admin/meldingen"
             className="rounded-full border border-border px-3 py-1.5 transition hover:border-brand/50"
           >

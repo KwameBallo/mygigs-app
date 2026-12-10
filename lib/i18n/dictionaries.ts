@@ -734,6 +734,12 @@ const nl = {
       "Dit is algemene informatie, geen fiscaal advies. Twijfel je? Vraag het de Belastingdienst of je boekhouder.",
     billingSave: "Facturatie opslaan",
     billingSaved: "Facturatiegegevens opgeslagen.",
+    payoutHeading: "Uitbetaling",
+    payoutHint:
+      "Op dit IBAN betalen we je gage uit nadat het optreden heeft plaatsgevonden en de aanwezigheid is bevestigd. Veilig opgeslagen, alleen zichtbaar voor jou en MyGigs.",
+    payoutIban: "IBAN",
+    payoutHolder: "Tenaamstelling",
+    payoutHolderPlaceholder: "Naam van de rekeninghouder",
     billingError:
       "Opslaan mislukt. Ververs de pagina en probeer opnieuw. Bestaat de tabel al in de database?",
   },
@@ -1551,6 +1557,12 @@ const en: typeof nl = {
       "This is general information, not tax advice. In doubt? Ask the Tax Administration or your accountant.",
     billingSave: "Save billing details",
     billingSaved: "Billing details saved.",
+    payoutHeading: "Payout",
+    payoutHint:
+      "We pay your fee to this IBAN after the gig has taken place and attendance is confirmed. Stored securely, visible only to you and MyGigs.",
+    payoutIban: "IBAN",
+    payoutHolder: "Account holder",
+    payoutHolderPlaceholder: "Name of the account holder",
     billingError:
       "Saving failed. Refresh the page and try again. Does the table already exist in the database?",
   },

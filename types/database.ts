@@ -254,6 +254,8 @@ export type Database = {
           invoice_name: string | null
           is_vat_registered: boolean
           kvk_number: string | null
+          payout_holder: string | null
+          payout_iban: string | null
           updated_at: string
           vat_number: string | null
         }
@@ -263,6 +265,8 @@ export type Database = {
           invoice_name?: string | null
           is_vat_registered?: boolean
           kvk_number?: string | null
+          payout_holder?: string | null
+          payout_iban?: string | null
           updated_at?: string
           vat_number?: string | null
         }
@@ -272,6 +276,8 @@ export type Database = {
           invoice_name?: string | null
           is_vat_registered?: boolean
           kvk_number?: string | null
+          payout_holder?: string | null
+          payout_iban?: string | null
           updated_at?: string
           vat_number?: string | null
         }
@@ -1613,6 +1619,8 @@ export type Database = {
           created_at: string
           fail_reason: string | null
           id: string
+          paid_at: string | null
+          payout_method: string | null
           provider_transfer_id: string | null
           routed_at: string | null
           status: Database["public"]["Enums"]["payout_status"]
@@ -1624,6 +1632,8 @@ export type Database = {
           created_at?: string
           fail_reason?: string | null
           id?: string
+          paid_at?: string | null
+          payout_method?: string | null
           provider_transfer_id?: string | null
           routed_at?: string | null
           status?: Database["public"]["Enums"]["payout_status"]
@@ -1635,6 +1645,8 @@ export type Database = {
           created_at?: string
           fail_reason?: string | null
           id?: string
+          paid_at?: string | null
+          payout_method?: string | null
           provider_transfer_id?: string | null
           routed_at?: string | null
           status?: Database["public"]["Enums"]["payout_status"]

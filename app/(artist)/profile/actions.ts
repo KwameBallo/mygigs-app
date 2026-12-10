@@ -160,6 +160,11 @@ export async function saveArtistBilling(formData: FormData) {
     return v === "" ? null : v
   }
 
+  // IBAN normaliseren: spaties eruit, hoofdletters. Zo staat hij netjes klaar
+  // voor de handmatige uitbetaling door de admin.
+  const ibanRaw = str("payout_iban")
+  const payoutIban = ibanRaw ? ibanRaw.replace(/\s+/g, "").toUpperCase() : null
+
   const { error } = await supabase.from("artist_billing").upsert(
     {
       artist_id: artist.id,
@@ -168,6 +173,8 @@ export async function saveArtistBilling(formData: FormData) {
       kvk_number: str("kvk_number"),
       vat_number: str("vat_number"),
       is_vat_registered: formData.get("is_vat_registered") != null,
+      payout_iban: payoutIban,
+      payout_holder: str("payout_holder"),
       updated_at: new Date().toISOString(),
     },
     { onConflict: "artist_id" },
