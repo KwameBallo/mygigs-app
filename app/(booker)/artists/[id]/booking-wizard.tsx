@@ -56,9 +56,9 @@ export function BookingWizard({
   soundSuppliers: MiniSupplier[]
   lightSuppliers: MiniSupplier[]
 }) {
-  const { locale, t } = useT()
+  const { t } = useT()
   const b = t.booking
-  const dateLocale = locale === "nl" ? "nl-NL" : "en-GB"
+  const todayStr = new Date().toISOString().slice(0, 10)
 
   const [type, setType] = useState<BookingType>("prive")
   const hasAgenda = availability.length > 0
@@ -211,38 +211,28 @@ export function BookingWizard({
             name="event_date"
             type="date"
             value={date}
+            min={todayStr}
             onChange={(e) => chooseDate(e.currentTarget.value)}
             className="input"
           />
-          {hasAgenda && (
-            <>
-              <span className="text-xs text-muted">{b.availabilityNote}</span>
-              <div className="flex flex-wrap gap-1.5">
-                {availableDates.map((dt) => (
-                  <button
-                    key={dt}
-                    type="button"
-                    onClick={() => chooseDate(dt)}
-                    className={`rounded-full border px-2.5 py-1 text-xs font-medium transition ${
-                      date === dt
-                        ? "border-brand bg-brand/20 text-brand"
-                        : "border-border text-muted hover:border-brand/50 hover:text-foreground"
-                    }`}
-                  >
-                    {new Date(dt).toLocaleDateString(dateLocale, { day: "numeric", month: "short" })}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-          {dateBlocked && <span className="text-xs text-red-400">{b.dateUnavailable}</span>}
-          {date && !dateBlocked && (
-            <span className="text-xs text-muted">
-              {dayWindow?.start && dayWindow?.end
-                ? b.availableWindow.replace("{from}", dayWindow.start).replace("{to}", dayWindow.end)
-                : b.availableAllDay}
-            </span>
-          )}
+          {/* Meteen tonen of de gekozen datum vrij of bezet is. */}
+          {date &&
+            (dateBlocked ? (
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-red-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-red-400" />
+                {b.dateTaken}
+              </span>
+            ) : (
+              <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-medium text-green-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-green-400" />
+                {b.dateFree}
+                {dayWindow?.start && dayWindow?.end && (
+                  <span className="font-normal text-muted">
+                    · {b.availableWindow.replace("{from}", dayWindow.start).replace("{to}", dayWindow.end)}
+                  </span>
+                )}
+              </span>
+            ))}
         </div>
 
         {/* Stap: tijd */}
