@@ -13,25 +13,44 @@ export function NativePush() {
     const w = window as unknown as { __mgPushDone?: boolean }
     if (w.__mgPushDone) return
     w.__mgPushDone = true
+    // TIJDELIJKE DIAGNOSE: seint elke stap naar de server (push_debug).
+    const beacon = (stage: string, detail = "") => {
+      try {
+        void fetch("/api/push/debug", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ stage, detail }),
+          keepalive: true,
+        })
+      } catch {}
+    }
     ;(async () => {
       try {
         const { Capacitor } = await import("@capacitor/core")
-        if (!Capacitor?.isNativePlatform?.()) return
+        const native = !!Capacitor?.isNativePlatform?.()
+        beacon("start", `native=${native} platform=${Capacitor?.getPlatform?.()}`)
+        if (!native) return
 
         const { PushNotifications } = await import(
           "@capacitor/push-notifications"
         )
 
         let perm = await PushNotifications.checkPermissions()
+        beacon("perm-check", perm.receive)
         if (
           perm.receive === "prompt" ||
           perm.receive === "prompt-with-rationale"
         ) {
           perm = await PushNotifications.requestPermissions()
+          beacon("perm-request", perm.receive)
         }
-        if (!active || perm.receive !== "granted") return
+        if (!active || perm.receive !== "granted") {
+          beacon("perm-stop", perm.receive)
+          return
+        }
 
         await PushNotifications.addListener("registration", async (token) => {
+          beacon("registration-event", `len=${token.value?.length ?? 0}`)
           try {
             await fetch("/api/push/native", {
               method: "POST",
@@ -44,7 +63,9 @@ export function NativePush() {
           } catch {}
         })
 
-        await PushNotifications.addListener("registrationError", () => {})
+        await PushNotifications.addListener("registrationError", (e) => {
+          beacon("registration-error", JSON.stringify(e).slice(0, 150))
+        })
 
         // Tik op een melding: open de meegestuurde url.
         await PushNotifications.addListener(
@@ -58,8 +79,10 @@ export function NativePush() {
         )
 
         await PushNotifications.register()
-      } catch {
+        beacon("register-called")
+      } catch (e) {
         // Stil: zonder native plugin of toestemming blijft de app gewoon werken.
+        beacon("throw", String(e).slice(0, 150))
       }
     })()
     return () => {
