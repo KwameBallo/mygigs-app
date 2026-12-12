@@ -38,6 +38,24 @@ export function NativePush() {
           beacon("appinfo", `v${info.version} build=${info.build}`)
         } catch {}
 
+        // Direct kanaal vanuit de native AppDelegate (omzeilt het plugin-event dat
+        // bij een externe server.url niet betrouwbaar aankomt).
+        ;(window as unknown as {
+          __mgNativePush?: (kind: string, value: string) => void
+        }).__mgNativePush = (kind, value) => {
+          beacon(
+            `native-${kind}`,
+            kind === "token" ? `len=${(value || "").length}` : String(value).slice(0, 120),
+          )
+          if (kind === "token" && value) {
+            void fetch("/api/push/native", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ token: value, platform: "ios" }),
+            })
+          }
+        }
+
         const { PushNotifications } = await import(
           "@capacitor/push-notifications"
         )
