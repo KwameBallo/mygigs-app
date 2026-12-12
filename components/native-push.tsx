@@ -32,6 +32,12 @@ export function NativePush() {
         beacon("start", `native=${native} platform=${Capacitor?.getPlatform?.()}`)
         if (!native) return
 
+        try {
+          const { App } = await import("@capacitor/app")
+          const info = await App.getInfo()
+          beacon("appinfo", `v${info.version} build=${info.build}`)
+        } catch {}
+
         const { PushNotifications } = await import(
           "@capacitor/push-notifications"
         )
