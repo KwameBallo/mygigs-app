@@ -8,11 +8,6 @@ import { useEffect } from "react"
 export function NativePush() {
   useEffect(() => {
     let active = true
-    // Per app-sessie maar één keer registreren (voorkomt herhaald proberen bij
-    // elke paginawissel).
-    const w = window as unknown as { __mgPushDone?: boolean }
-    if (w.__mgPushDone) return
-    w.__mgPushDone = true
     // TIJDELIJKE DIAGNOSE: seint elke stap naar de server (push_debug).
     const beacon = (stage: string, detail = "") => {
       try {
@@ -24,6 +19,12 @@ export function NativePush() {
         })
       } catch {}
     }
+    // Per app-sessie maar één keer registreren (voorkomt herhaald proberen bij
+    // elke paginawissel).
+    const w = window as unknown as { __mgPushDone?: boolean }
+    beacon("mount", `guard=${!!w.__mgPushDone} ua=${navigator.userAgent.slice(0, 40)}`)
+    if (w.__mgPushDone) return
+    w.__mgPushDone = true
     ;(async () => {
       try {
         const { Capacitor } = await import("@capacitor/core")
