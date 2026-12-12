@@ -42,6 +42,9 @@ workflows:
           sed -i '' -E 's/TARGETED_DEVICE_FAMILY = "?[0-9, ]+"?;/TARGETED_DEVICE_FAMILY = "1";/g' "ios/App/App.xcodeproj/project.pbxproj"
           # Uniek buildnummer (tijdstempel) zodat de TestFlight-upload nooit botst met een eerdere.
           sed -i '' -E "s/CURRENT_PROJECT_VERSION = [^;]+;/CURRENT_PROJECT_VERSION = $(date +%s);/g" "ios/App/App.xcodeproj/project.pbxproj"
+          # Marketingversie: 1.0 is al goedgekeurd (zonder push). Deze build met push
+          # gaat als nieuwe versie 1.0.1 opnieuw door de Apple-review.
+          sed -i '' -E 's/MARKETING_VERSION = [^;]+;/MARKETING_VERSION = 1.0.1;/g' "ios/App/App.xcodeproj/project.pbxproj"
           # Push: aps-environment entitlement aanmaken en koppelen aan het App-target.
           printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">' '<plist version="1.0">' '<dict>' '  <key>aps-environment</key>' '  <string>production</string>' '</dict>' '</plist>' > "ios/App/App/App.entitlements"
           sed -i '' 's#PRODUCT_BUNDLE_IDENTIFIER = com.mygigs.app;#&\

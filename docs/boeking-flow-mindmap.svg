@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="0%" r="75%">
+      <stop offset="0%" stop-color="#FF6500" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FF6500" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF7A1A"/>
+      <stop offset="100%" stop-color="#FF6500"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#FF6500"/>
+    </marker>
+    <g id="star">
+      <path d="M0,-12 L4.2,-4.2 L12,0 L4.2,4.2 L0,12 L-4.2,4.2 L-12,0 L-4.2,-4.2 Z"/>
+    </g>
+  </defs>
+
+  <!-- Achtergrond -->
+  <rect width="1280" height="720" fill="#0A0A0B"/>
+  <rect width="1280" height="720" fill="url(#glow)"/>
+  <use href="#star" transform="translate(1180,90) scale(2.6)" fill="#FF6500" opacity="0.10"/>
+  <use href="#star" transform="translate(70,560) scale(1.8)" fill="#FF6500" opacity="0.10"/>
+  <use href="#star" transform="translate(1150,640) scale(1.2)" fill="#FF6500" opacity="0.14"/>
+
+  <!-- Header -->
+  <g transform="translate(64,54)">
+    <use href="#star" transform="translate(12,2) scale(1.1)" fill="#FF6500"/>
+    <text x="34" y="9" font-size="30" font-weight="700" fill="#F5F5F7">My<tspan fill="#FF6500">Gigs</tspan></text>
+    <text x="0" y="42" font-size="22" font-weight="700" fill="#F5F5F7">Een boeking van begin tot eind</text>
+  </g>
+  <text x="1216" y="72" text-anchor="end" font-size="13" fill="#FF6500" font-style="italic">Be the star you want to be.</text>
+
+  <!-- Verbindingspijlen (snake 1-2-3 -> 4-5-6) -->
+  <g stroke="#FF6500" stroke-width="2.5" fill="none" marker-end="url(#arrow)">
+    <line x1="394" y1="250" x2="482" y2="250"/>
+    <line x1="794" y1="250" x2="882" y2="250"/>
+    <path d="M1040,328 C1040,345 1040,348 1040,360"/>
+    <line x1="886" y1="440" x2="798" y2="440"/>
+    <line x1="486" y1="440" x2="398" y2="440"/>
+  </g>
+
+  <!-- ===== Kaarten ===== -->
+  <!-- 1. Ontdekken -->
+  <g transform="translate(90,175)">
+    <rect width="300" height="150" rx="16" fill="#161619" stroke="#2A2A30" stroke-width="1.5"/>
+    <rect width="5" height="150" rx="2.5" fill="url(#accent)"/>
+    <circle cx="40" cy="38" r="15" fill="none" stroke="#FF6500" stroke-width="2"/>
+    <text x="40" y="43" text-anchor="middle" font-size="15" font-weight="700" fill="#FF6500">1</text>
+    <text x="68" y="43" font-size="18" font-weight="700" fill="#F5F5F7">Ontdekken</text>
+    <text x="24" y="86" font-size="13" fill="#A1A1AA">Organisator vindt de DJ via</text>
+    <text x="24" y="107" font-size="13" fill="#A1A1AA">provincie, genre &amp; aanbevolen.</text>
+  </g>
+
+  <!-- 2. Aanvraag -->
+  <g transform="translate(490,175)">
+    <rect width="300" height="150" rx="16" fill="#161619" stroke="#2A2A30" stroke-width="1.5"/>
+    <rect width="5" height="150" rx="2.5" fill="url(#accent)"/>
+    <circle cx="40" cy="38" r="15" fill="none" stroke="#FF6500" stroke-width="2"/>
+    <text x="40" y="43" text-anchor="middle" font-size="15" font-weight="700" fill="#FF6500">2</text>
+    <text x="68" y="43" font-size="18" font-weight="700" fill="#F5F5F7">Aanvraag</text>
+    <text x="24" y="86" font-size="13" fill="#A1A1AA">Datum, locatie, privé/zakelijk.</text>
+    <text x="24" y="107" font-size="13" fill="#A1A1AA">DJ krijgt direct een melding.</text>
+  </g>
+
+  <!-- 3. DJ reageert -->
+  <g transform="translate(890,175)">
+    <rect width="300" height="150" rx="16" fill="#161619" stroke="#2A2A30" stroke-width="1.5"/>
+    <rect width="5" height="150" rx="2.5" fill="url(#accent)"/>
+    <circle cx="40" cy="38" r="15" fill="none" stroke="#FF6500" stroke-width="2"/>
+    <text x="40" y="43" text-anchor="middle" font-size="15" font-weight="700" fill="#FF6500">3</text>
+    <text x="68" y="43" font-size="18" font-weight="700" fill="#F5F5F7">DJ reageert</text>
+    <text x="24" y="86" font-size="13" fill="#A1A1AA">Accepteren of weigeren.</text>
+    <text x="24" y="107" font-size="13" fill="#A1A1AA">Nova port na 4u/24u, sluit 48u.</text>
+  </g>
+
+  <!-- 4. Betaling & escrow (highlight) -->
+  <g transform="translate(890,365)">
+    <rect width="300" height="150" rx="16" fill="#1C1407" stroke="#FF6500" stroke-width="2"/>
+    <rect width="5" height="150" rx="2.5" fill="url(#accent)"/>
+    <circle cx="40" cy="38" r="15" fill="#FF6500"/>
+    <text x="40" y="43" text-anchor="middle" font-size="15" font-weight="700" fill="#0A0A0B">4</text>
+    <text x="68" y="43" font-size="18" font-weight="700" fill="#F5F5F7">Betaling &amp; escrow</text>
+    <text x="24" y="86" font-size="13" fill="#D4D4D8">iDEAL via Mollie → escrow.</text>
+    <text x="24" y="107" font-size="13" fill="#D4D4D8">Veilig vast tot ná het optreden.</text>
+    <text x="276" y="30" text-anchor="end" font-size="11" font-weight="700" fill="#FF6500">MOLLIE</text>
+  </g>
+
+  <!-- 5. Optreden -->
+  <g transform="translate(490,365)">
+    <rect width="300" height="150" rx="16" fill="#161619" stroke="#2A2A30" stroke-width="1.5"/>
+    <rect width="5" height="150" rx="2.5" fill="url(#accent)"/>
+    <circle cx="40" cy="38" r="15" fill="none" stroke="#FF6500" stroke-width="2"/>
+    <text x="40" y="43" text-anchor="middle" font-size="15" font-weight="700" fill="#FF6500">5</text>
+    <text x="68" y="43" font-size="18" font-weight="700" fill="#F5F5F7">Optreden</text>
+    <text x="24" y="86" font-size="13" fill="#A1A1AA">DJ draait, GPS-check-in.</text>
+    <text x="24" y="107" font-size="13" fill="#A1A1AA">Klant bevestigt aanwezigheid.</text>
+  </g>
+
+  <!-- 6. Uitbetaling & review (highlight) -->
+  <g transform="translate(90,365)">
+    <rect width="300" height="150" rx="16" fill="#1C1407" stroke="#FF6500" stroke-width="2"/>
+    <rect width="5" height="150" rx="2.5" fill="url(#accent)"/>
+    <circle cx="40" cy="38" r="15" fill="#FF6500"/>
+    <text x="40" y="43" text-anchor="middle" font-size="15" font-weight="700" fill="#0A0A0B">6</text>
+    <text x="68" y="43" font-size="18" font-weight="700" fill="#F5F5F7">Uitbetaling</text>
+    <text x="24" y="86" font-size="13" fill="#D4D4D8">Mollie splitst: 93% DJ / 7% jij.</text>
+    <text x="24" y="107" font-size="13" fill="#D4D4D8">Binnen 5 werkdagen + review.</text>
+  </g>
+
+  <!-- Onderste balk: pijlers -->
+  <g transform="translate(90,560)">
+    <rect width="1100" height="118" rx="16" fill="#111113" stroke="#2A2A30" stroke-width="1.5"/>
+    <!-- pijler 1 -->
+    <g transform="translate(40,34)">
+      <use href="#star" transform="translate(10,12) scale(0.8)" fill="#FF6500"/>
+      <text x="34" y="10" font-size="16" font-weight="700" fill="#F5F5F7">Veilig betaald</text>
+      <text x="34" y="34" font-size="13" fill="#A1A1AA">Geld in escrow tot na de gig.</text>
+    </g>
+    <!-- pijler 2 -->
+    <g transform="translate(400,34)">
+      <use href="#star" transform="translate(10,12) scale(0.8)" fill="#FF6500"/>
+      <text x="34" y="10" font-size="16" font-weight="700" fill="#F5F5F7">No-show-bescherming</text>
+      <text x="34" y="34" font-size="13" fill="#A1A1AA">Tweezijdig aanwezigheidsbewijs.</text>
+    </g>
+    <!-- pijler 3 -->
+    <g transform="translate(760,34)">
+      <use href="#star" transform="translate(10,12) scale(0.8)" fill="#FF6500"/>
+      <text x="34" y="10" font-size="16" font-weight="700" fill="#F5F5F7">Automatisch geregeld</text>
+      <text x="34" y="34" font-size="13" fill="#A1A1AA">Facturen + in-app chat.</text>
+    </g>
+  </g>
+</svg>

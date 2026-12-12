@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+  <defs>
+    <radialGradient id="glow" cx="55%" cy="0%" r="75%">
+      <stop offset="0%" stop-color="#FF6500" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#FF6500" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF7A1A"/>
+      <stop offset="100%" stop-color="#FF6500"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#FF6500"/>
+    </marker>
+    <g id="star"><path d="M0,-12 L4.2,-4.2 L12,0 L4.2,4.2 L0,12 L-4.2,4.2 L-12,0 L-4.2,-4.2 Z"/></g>
+    <g id="lens">
+      <circle cx="0" cy="0" r="12" fill="none" stroke="#FF6500" stroke-width="3"/>
+      <line x1="8.5" y1="8.5" x2="17" y2="17" stroke="#FF6500" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <rect width="1280" height="720" fill="#0A0A0B"/>
+  <rect width="1280" height="720" fill="url(#glow)"/>
+  <use href="#star" transform="translate(1185,80) scale(2.4)" fill="#FF6500" opacity="0.08"/>
+  <use href="#star" transform="translate(70,470) scale(1.6)" fill="#FF6500" opacity="0.08"/>
+
+  <!-- Header -->
+  <g transform="translate(64,44)">
+    <use href="#star" transform="translate(12,2) scale(1.1)" fill="#FF6500"/>
+    <text x="34" y="9" font-size="28" font-weight="700" fill="#F5F5F7">My<tspan fill="#FF6500">Gigs</tspan></text>
+  </g>
+  <text x="64" y="88" font-size="20" font-weight="700" fill="#F5F5F7">De geldstroom — van bank tot uitbetaling</text>
+  <text x="1216" y="56" text-anchor="end" font-size="12" fill="#FF6500" font-style="italic">Be the star you want to be.</text>
+
+  <!-- Trigger -->
+  <g>
+    <rect x="400" y="106" width="300" height="52" rx="14" fill="#161619" stroke="#2A2A30" stroke-width="1.5"/>
+    <text x="550" y="130" text-anchor="middle" font-size="13" font-weight="700" fill="#F5F5F7">Na optreden + klantbevestiging</text>
+    <text x="550" y="149" text-anchor="middle" font-size="11.5" fill="#A1A1AA">→ de geldloper-agent geeft het sein</text>
+    <line x1="550" y1="158" x2="550" y2="203" stroke="#FF6500" stroke-width="2.5" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- Vergrootglas-focus -->
+  <rect x="366" y="186" width="850" height="286" rx="20" fill="none" stroke="#FF6500" stroke-width="1.5" stroke-dasharray="7 6" opacity="0.5"/>
+  <rect x="384" y="173" width="348" height="26" rx="13" fill="#0A0A0B"/>
+  <use href="#lens" transform="translate(400,186) scale(0.72)"/>
+  <text x="418" y="191" font-size="12.5" font-weight="700" fill="#FF6500">In detail: bank → Mollie → DJ + MyGigs</text>
+
+  <!-- Organisator -->
+  <g>
+    <rect x="64" y="266" width="184" height="108" rx="16" fill="#161619" stroke="#2A2A30" stroke-width="1.5"/>
+    <rect x="64" y="266" width="5" height="108" rx="2.5" fill="url(#accent)"/>
+    <text x="88" y="304" font-size="17" font-weight="700" fill="#F5F5F7">Organisator</text>
+    <text x="88" y="330" font-size="12.5" fill="#A1A1AA">Betaalt vooraf</text>
+    <text x="88" y="352" font-size="11.5" fill="#71717A">via iDEAL, eigen bank</text>
+  </g>
+  <line x1="248" y1="320" x2="380" y2="320" stroke="#FF6500" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="314" y="310" text-anchor="middle" font-size="13" font-weight="700" fill="#F5F5F7">€550</text>
+  <text x="314" y="340" text-anchor="middle" font-size="11" fill="#A1A1AA">iDEAL · vooraf</text>
+
+  <!-- Mollie hub + escrow -->
+  <g>
+    <rect x="380" y="205" width="320" height="240" rx="18" fill="#141418" stroke="#FF6500" stroke-width="2"/>
+    <rect x="380" y="205" width="5" height="240" rx="2.5" fill="url(#accent)"/>
+    <text x="404" y="240" font-size="16" font-weight="700" fill="#F5F5F7">Mollie-account (MyGigs)</text>
+    <text x="404" y="263" font-size="12" fill="#A1A1AA">Int de betaling en houdt 'm vast.</text>
+
+    <rect x="400" y="284" width="280" height="140" rx="14" fill="#1C1407" stroke="#FF6500" stroke-width="1.5"/>
+    <!-- slot -->
+    <g transform="translate(422,312)">
+      <rect x="-7" y="0" width="14" height="11" rx="2" fill="#FF6500"/>
+      <path d="M-4,0 v-3 a4,4 0 0 1 8,0 v3" fill="none" stroke="#FF6500" stroke-width="2"/>
+    </g>
+    <text x="442" y="318" font-size="13" font-weight="700" fill="#FF6500">ESCROW · Delayed Routing</text>
+    <text x="420" y="350" font-size="12.5" fill="#E4E4E7">Geld staat veilig vast tot ná</text>
+    <text x="420" y="370" font-size="12.5" fill="#E4E4E7">het optreden — tot 90 dagen.</text>
+    <text x="420" y="398" font-size="11.5" fill="#A1A1AA">Nog van niemand: pure escrow.</text>
+  </g>
+
+  <!-- Split-pijlen -->
+  <path d="M700,300 C742,290 752,278 786,268" fill="none" stroke="#FF6500" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M700,372 C742,382 752,394 786,402" fill="none" stroke="#FF6500" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="712" y="250" width="110" height="22" rx="11" fill="#0A0A0B"/>
+  <text x="767" y="265" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FF7A1A">93% · €507,65</text>
+  <rect x="712" y="406" width="104" height="22" rx="11" fill="#0A0A0B"/>
+  <text x="764" y="421" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FF7A1A">7% · €42,35</text>
+
+  <!-- DJ-lane -->
+  <g>
+    <rect x="786" y="226" width="190" height="82" rx="14" fill="#161619" stroke="#2A2A30" stroke-width="1.5"/>
+    <text x="806" y="258" font-size="15" font-weight="700" fill="#F5F5F7">DJ-organisatie</text>
+    <text x="806" y="280" font-size="11.5" fill="#A1A1AA">bij Mollie · KYC door Mollie</text>
+  </g>
+  <line x1="976" y1="267" x2="1018" y2="267" stroke="#FF6500" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="1018" y="226" width="194" height="82" rx="14" fill="#161619" stroke="#2A2A30" stroke-width="1.5"/>
+    <text x="1038" y="258" font-size="15" font-weight="700" fill="#F5F5F7">DJ-bankrekening</text>
+    <text x="1038" y="280" font-size="12" font-weight="700" fill="#4ADE80">€507,65 uitbetaald</text>
+  </g>
+
+  <!-- MyGigs-lane -->
+  <g>
+    <rect x="786" y="360" width="190" height="82" rx="14" fill="#161619" stroke="#2A2A30" stroke-width="1.5"/>
+    <text x="806" y="392" font-size="15" font-weight="700" fill="#F5F5F7">MyGigs-saldo</text>
+    <text x="806" y="414" font-size="11.5" fill="#A1A1AA">7% commissie (incl. btw)</text>
+  </g>
+  <line x1="976" y1="401" x2="1018" y2="401" stroke="#FF6500" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="1018" y="360" width="194" height="82" rx="14" fill="#161619" stroke="#2A2A30" stroke-width="1.5"/>
+    <text x="1038" y="392" font-size="15" font-weight="700" fill="#F5F5F7">MyGigs-rekening</text>
+    <text x="1038" y="414" font-size="12" font-weight="700" fill="#4ADE80">€42,35 uitbetaald</text>
+  </g>
+
+  <!-- Onderste notities -->
+  <rect x="64" y="498" width="1148" height="150" rx="16" fill="#111113" stroke="#2A2A30" stroke-width="1.5"/>
+  <g transform="translate(96,526)">
+    <use href="#star" transform="translate(8,8) scale(0.7)" fill="#FF6500"/>
+    <text x="28" y="13" font-size="15" font-weight="700" fill="#F5F5F7">Bruto afrekenen</text>
+    <text x="0" y="42" font-size="12" fill="#A1A1AA">iDEAL-kosten (~€0,32) worden</text>
+    <text x="0" y="62" font-size="12" fill="#A1A1AA">maandelijks apart gefactureerd.</text>
+    <text x="0" y="82" font-size="12" fill="#A1A1AA">Je 7%-commissie blijft dus heel.</text>
+  </g>
+  <g transform="translate(490,526)">
+    <use href="#star" transform="translate(8,8) scale(0.7)" fill="#FF6500"/>
+    <text x="28" y="13" font-size="15" font-weight="700" fill="#F5F5F7">Timing</text>
+    <text x="0" y="42" font-size="12" fill="#A1A1AA">Organisator betaalt vooraf.</text>
+    <text x="0" y="62" font-size="12" fill="#A1A1AA">Escrow tot ná het optreden.</text>
+    <text x="0" y="82" font-size="12" fill="#A1A1AA">Uitbetaling binnen 5 werkdagen.</text>
+  </g>
+  <g transform="translate(850,526)">
+    <use href="#star" transform="translate(8,8) scale(0.7)" fill="#FF6500"/>
+    <text x="28" y="13" font-size="15" font-weight="700" fill="#F5F5F7">Jij houdt geen DJ-geld vast</text>
+    <text x="0" y="42" font-size="12" fill="#A1A1AA">Mollie betaalt de DJ rechtstreeks</text>
+    <text x="0" y="62" font-size="12" fill="#A1A1AA">uit zijn eigen organisatie.</text>
+    <text x="0" y="82" font-size="12" fill="#A1A1AA">Minder risico, minder gedoe.</text>
+  </g>
+</svg>
