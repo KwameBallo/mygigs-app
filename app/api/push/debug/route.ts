@@ -1,29 +1,31 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { sendPushToUser } from "@/lib/push"
+import { apnsReady, sendApnsDebug } from "@/lib/apns"
 
 export const dynamic = "force-dynamic"
 
-// TIJDELIJK: stuurt een proefmelding naar de eigenaar van het meest recent
-// geregistreerde apparaat. Alleen om de keten te bewijzen; gaat met de rest weg.
+// TIJDELIJK: stuurt een proefmelding naar elk geregistreerd iOS-token en geeft
+// de RUWE APNs-status terug, zodat we zonder Vercel-logs zien wat Apple zegt.
 export async function GET() {
   const admin = createAdminClient()
   const { data } = await admin
     .from("device_push_tokens")
-    .select("user_id, platform, created_at")
-    .order("created_at", { ascending: false })
-    .limit(1)
-  const target = data?.[0]
-  if (!target?.user_id) {
+    .select("id, token, platform")
+    .eq("platform", "ios")
+  const tokens = data ?? []
+  if (tokens.length === 0) {
     return NextResponse.json({ ok: false, reason: "geen apparaat" })
   }
-  await sendPushToUser(target.user_id, {
-    title: "MyGigs werkt",
-    body: "Proefmelding: als je dit ziet, komen pushberichten binnen.",
-    url: "/",
-    tag: "proef",
-  })
-  return NextResponse.json({ ok: true, naar: target.user_id })
+  const resultaten = []
+  for (const t of tokens as Array<{ id: string; token: string }>) {
+    const r = await sendApnsDebug(t.token, {
+      title: "MyGigs werkt",
+      body: "Proefmelding: als je dit ziet, komen pushberichten binnen.",
+      url: "/",
+    })
+    resultaten.push({ tokenPrefix: t.token.slice(0, 8), ...r })
+  }
+  return NextResponse.json({ ok: true, apnsReady: apnsReady(), resultaten })
 }
 
 // TIJDELIJK diagnose-endpoint voor native push-registratie. De client stuurt hier

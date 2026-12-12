@@ -102,3 +102,54 @@ export async function sendApns(
     req.end(body)
   })
 }
+
+// TIJDELIJK diagnose: stuurt één melding en geeft de RUWE APNs-status + body
+// terug, plus welke host/topic/sleutel gebruikt is. Zo zien we zonder Vercel-logs
+// waarom een push niet aankomt. Verwijderen zodra push bevestigd werkt.
+export async function sendApnsDebug(
+  token: string,
+  payload: ApnsPayload,
+): Promise<{ status: number; data: string; host: string; topic: string; hasJwt: boolean }> {
+  const jwt = providerToken()
+  const topic = process.env.APNS_BUNDLE_ID || "com.mygigs.app"
+  const host =
+    process.env.APNS_PRODUCTION === "false"
+      ? "https://api.sandbox.push.apple.com"
+      : "https://api.push.apple.com"
+  if (!jwt) return { status: 0, data: "geen jwt", host, topic, hasJwt: false }
+
+  const body = JSON.stringify({
+    aps: { alert: { title: payload.title, body: payload.body }, sound: "default" },
+    ...(payload.url ? { url: payload.url } : {}),
+  })
+
+  return new Promise((resolve) => {
+    const client = http2.connect(host)
+    const done = (r: { status: number; data: string }) => {
+      try {
+        client.close()
+      } catch {}
+      resolve({ ...r, host, topic, hasJwt: true })
+    }
+    client.on("error", (e) => done({ status: -1, data: String(e).slice(0, 200) }))
+    const req = client.request({
+      ":method": "POST",
+      ":path": `/3/device/${token}`,
+      authorization: `bearer ${jwt}`,
+      "apns-topic": topic,
+      "apns-push-type": "alert",
+      "content-type": "application/json",
+    })
+    let status = 0
+    let data = ""
+    req.on("response", (h) => {
+      status = Number(h[":status"]) || 0
+    })
+    req.on("data", (c) => {
+      data += c
+    })
+    req.on("error", (e) => done({ status: -2, data: String(e).slice(0, 200) }))
+    req.on("end", () => done({ status, data: data.slice(0, 300) }))
+    req.end(body)
+  })
+}
