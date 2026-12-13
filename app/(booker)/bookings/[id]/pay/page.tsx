@@ -53,6 +53,25 @@ export default async function PayPage({
     year: "numeric",
   })
 
+  // Annuleringsvoorwaarden (24u-huisregel): gratis tot 24 uur vóór de start.
+  // Zonder opgegeven starttijd gaan we uit van 12:00 op de dag zelf.
+  const startTime = (booking.start_time as string | null) ?? null
+  const startAt = new Date(`${booking.event_date}T${startTime ?? "12:00:00"}`)
+  const freeUntil = new Date(startAt.getTime() - 24 * 60 * 60 * 1000)
+  const freeUntilLabel = startTime
+    ? freeUntil.toLocaleString(dateLocale, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : freeUntil.toLocaleDateString(dateLocale, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      })
+
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
       <Link
@@ -78,6 +97,31 @@ export default async function PayPage({
               <TrustItem title={p.trust3Title}>{p.trust3Body}</TrustItem>
               <TrustItem title={p.trust4Title}>{p.trust4Body}</TrustItem>
             </ul>
+          </div>
+
+          {/* Annuleringsvoorwaarden bij de boeking (24u-huisregel) */}
+          <div className="mt-4 rounded-2xl border border-border bg-surface p-6">
+            <p className="text-sm font-semibold">{p.cancelTitle}</p>
+            <p className="mt-2 text-sm text-muted">{p.cancelIntro}</p>
+            <ul className="mt-3 flex flex-col gap-2 text-sm text-muted">
+              <li className="flex gap-2">
+                <span className="mt-0.5 flex-none text-brand">•</span>
+                <span>{p.cancelFree.replace("{date}", freeUntilLabel)}</span>
+              </li>
+              <li className="flex gap-2">
+                <span className="mt-0.5 flex-none text-brand">•</span>
+                <span>
+                  {p.cancelLate
+                    .replace("{gage}", formatEuro(booking.gage))
+                    .replace("{fee}", formatEuro(booking.service_fee))}
+                </span>
+              </li>
+              <li className="flex gap-2">
+                <span className="mt-0.5 flex-none text-brand">•</span>
+                <span>{p.cancelNoShow}</span>
+              </li>
+            </ul>
+            <p className="mt-3 text-xs text-muted">{p.cancelHow}</p>
           </div>
 
           {/* Eerlijk zolang we op oefengeld draaien. Zodra de live sleutel

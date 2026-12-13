@@ -284,6 +284,15 @@ const nl = {
     business: "Zakelijk",
     ofWhichVat: "waarvan btw",
     toPay: "Te betalen",
+    cancelTitle: "Annuleringsvoorwaarden",
+    cancelIntro: "Moet je toch afzeggen? Voor deze boeking geldt:",
+    cancelFree:
+      "Gratis annuleren tot {date}. Je krijgt het volledige bedrag terug.",
+    cancelLate:
+      "Daarna, binnen 24 uur vóór het optreden, is de gage ({gage}) voor de DJ. De servicekosten van MyGigs ({fee}) krijg je terug.",
+    cancelNoShow:
+      "Komt de DJ zonder geldige reden niet opdagen? Dan krijg je het volledige bedrag terug.",
+    cancelHow: "Annuleren doe je met de knop bij je boeking.",
   },
   status: {
     pending: "In afwachting",
@@ -1114,6 +1123,14 @@ const en: typeof nl = {
     business: "Business",
     ofWhichVat: "of which VAT",
     toPay: "To pay",
+    cancelTitle: "Cancellation terms",
+    cancelIntro: "Need to cancel after all? For this booking:",
+    cancelFree: "Cancel for free until {date}. You get the full amount back.",
+    cancelLate:
+      "After that, within 24 hours before the gig, the fee ({gage}) goes to the DJ. You get the MyGigs service costs ({fee}) back.",
+    cancelNoShow:
+      "If the DJ doesn't show up without a valid reason, you get the full amount back.",
+    cancelHow: "You cancel with the button next to your booking.",
   },
   status: {
     pending: "Pending",
