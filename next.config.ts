@@ -37,6 +37,19 @@ const nextConfig: NextConfig = {
       },
     ]
   },
+  // De marketing woont nu op de losse site (www.mygigs.nl). De app draait op
+  // app.mygigs.nl; de root gaat naar /login en de oude marketingpaden sturen we
+  // door naar de site, zodat bestaande links blijven werken.
+  async redirects() {
+    return [
+      { source: "/", destination: "/login", permanent: false },
+      { source: "/word-dj", destination: "https://www.mygigs.nl/dj-worden", permanent: false },
+      { source: "/zakelijk", destination: "https://www.mygigs.nl/zakelijk", permanent: false },
+      { source: "/privacy", destination: "https://www.mygigs.nl/privacy", permanent: false },
+      { source: "/voorwaarden", destination: "https://www.mygigs.nl/voorwaarden", permanent: false },
+      { source: "/klantenservice", destination: "https://www.mygigs.nl/klantenservice", permanent: false },
+    ]
+  },
 }
 
 export default nextConfig
