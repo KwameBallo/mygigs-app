@@ -97,10 +97,13 @@ export default async function LoginPage({
         </div>
         <div className="mb-8 text-center">
           <Logo />
-          <h1 className="mt-6 text-3xl font-semibold tracking-tight">
+          <h1 className="mt-6 font-display text-[28px] font-extrabold leading-[1.1] tracking-tight sm:text-3xl">
             {title}
           </h1>
-          <p className="mt-2 text-sm text-muted">{subtitle}</p>
+          <p className="mt-2.5 font-display text-sm font-bold tracking-tight text-brand">
+            Be the star you want to be.
+          </p>
+          <p className="mt-2.5 text-sm text-muted">{subtitle}</p>
         </div>
 
         {/* Tabs: duidelijke scheiding tussen consument en DJ. */}
