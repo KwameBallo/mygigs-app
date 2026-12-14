@@ -7,7 +7,6 @@ import {
   type NavSection,
 } from "@/components/sidebar-nav"
 import { LogoutIcon, Icon } from "@/components/icons"
-import { AiAssistant } from "@/components/ai-assistant"
 import { OnboardingTour } from "@/components/onboarding-tour"
 import { PushOptin } from "@/components/push-optin"
 import { NativePush } from "@/components/native-push"
@@ -137,8 +136,8 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
       items: [items.settings, items.support],
     })
   } else {
-    // Consument: beginscherm, Ontdek en de eigen boekingen.
-    sections.push({ items: [items.home, items.discover, items.bookings] })
+    // Consument: Ontdek (startscherm) en de eigen boekingen.
+    sections.push({ items: [items.discover, items.bookings] })
     sections.push({
       title: n.sectionAccount,
       items: [items.settings, items.support],
@@ -158,8 +157,8 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         items.profile,
       ]
     : profile?.role === "admin"
-      ? [items.home, items.discover, items.admin]
-      : [items.home, items.discover, items.bookings, items.settings]
+      ? [items.discover, items.admin]
+      : [items.discover, items.bookings, items.settings]
 
   const initials = (profile?.full_name ?? profile?.email ?? "?")
     .slice(0, 1)
@@ -273,7 +272,6 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
 
-      <AiAssistant defaultMode={isArtist ? "dj" : "consument"} />
       {profile && <OnboardingTour locale={locale} role={profile.role} />}
     </div>
   )

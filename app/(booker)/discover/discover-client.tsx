@@ -82,7 +82,9 @@ export function DiscoverClient({
   const [activeId, setActiveId] = useState<string | null>(null)
   const [sheetOpen, setSheetOpen] = useState(true)
   const [panelOpen, setPanelOpen] = useState(true)
-  const [aiOpen, setAiOpen] = useState(Boolean(filters.ai))
+  // AI-zoeken is uit de UI gehaald (toggle weg). De staat blijft alleen om een
+  // eventuele oude ?ai=-link niet te laten crashen; via de interface niet meer te openen.
+  const [aiOpen] = useState(Boolean(filters.ai))
   const [filtersOpen, setFiltersOpen] = useState(
     Boolean(
       filters.genre ||
@@ -349,21 +351,6 @@ export function DiscoverClient({
               >
                 {d.search}
               </button>
-              {!isClubs && (
-                <button
-                  type="button"
-                  onClick={() => setAiOpen((v) => !v)}
-                  aria-label={d.aiToggleAria}
-                  title={d.aiToggleAria}
-                  className={`flex-none rounded-full border px-3 py-2 text-sm transition ${
-                    aiOpen
-                      ? "border-brand bg-brand/10 text-brand"
-                      : "border-border text-muted hover:border-brand/50 hover:text-brand"
-                  }`}
-                >
-                  ✦
-                </button>
-              )}
             </div>
 
             {/* Filters: genre + budget (server) + afstand (client, via je locatie) */}

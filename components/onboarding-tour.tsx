@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState, type CSSProperties } from "react"
 import { usePathname, useRouter } from "next/navigation"
-import { useHideOnScroll } from "@/lib/use-hide-on-scroll"
 
 // Coach-mark rondleiding: licht het echte element uit (spotlight), wijst ernaar
 // met een vinger en een callout, en leidt de gebruiker stap voor stap door de
@@ -123,7 +122,6 @@ export function OnboardingTour({
   const [step, setStep] = useState(0)
   const [rect, setRect] = useState<Rect | null>(null)
   const [above, setAbove] = useState(false)
-  const scrolling = useHideOnScroll()
 
   const isDj = role === "artist" || role === "both"
   const steps = isDj ? d.djSteps : d.bookerSteps
@@ -217,30 +215,10 @@ export function OnboardingTour({
     setActive(false)
     setRect(null)
   }
-  const reopen = () => {
-    persist(0)
-    setStep(0)
-    setRect(null)
-    setActive(true)
-    if (steps[0]?.page && pathname !== steps[0].page) router.push(steps[0].page)
-  }
-
+  // De zwevende rondleiding-knop ("?") is bewust weggehaald: hij zat in de weg.
+  // De eenmalige rondleiding voor nieuwe gebruikers blijft gewoon werken.
   if (!active) {
-    return (
-      <button
-        onClick={reopen}
-        aria-label={d.reopen}
-        style={{ zIndex: 99999 }}
-        className={`fixed bottom-36 right-4 flex items-center gap-2 rounded-full border border-border bg-surface/90 p-2.5 text-sm font-medium text-muted shadow-lg backdrop-blur transition-all hover:border-brand/50 hover:text-foreground lg:bottom-6 lg:right-44 lg:px-4 lg:py-2 ${
-          scrolling
-            ? "max-lg:pointer-events-none max-lg:translate-y-6 max-lg:opacity-0"
-            : ""
-        }`}
-      >
-        <span aria-hidden>❔</span>
-        <span className="hidden lg:inline">{d.reopen}</span>
-      </button>
-    )
+    return null
   }
 
   const s = steps[step]
