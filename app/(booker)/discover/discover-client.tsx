@@ -462,7 +462,7 @@ export function DiscoverClient({
           }`}
         >
           <div className="flex items-center justify-between gap-2 px-4 py-3 text-sm">
-            <span className="font-medium">{headerLabel}</span>
+            <span className="font-display text-base font-extrabold tracking-tight">{headerLabel}</span>
             <div className="flex items-center gap-2">
               {!isClubs && panelOpen && (
                 <Link
@@ -501,7 +501,7 @@ export function DiscoverClient({
               aria-hidden="true"
             />
             <span className="flex w-full items-center justify-between text-sm">
-              <span className="font-medium">{headerLabel}</span>
+              <span className="font-display text-base font-extrabold tracking-tight">{headerLabel}</span>
               <span className="text-xs text-muted">
                 {sheetOpen ? d.hideList : d.showList}
               </span>
@@ -569,13 +569,13 @@ function ListCard({
       <Link
         href={`/artists/${artist.id}`}
         onMouseEnter={onHover}
-        className={`flex gap-3 rounded-2xl border p-3 transition ${
+        className={`flex gap-3 rounded-2xl border p-3 transition-all duration-200 ${
           active
-            ? "border-brand bg-brand/5"
-            : "border-border bg-surface hover:border-brand/40"
+            ? "border-brand bg-brand/10 shadow-lg shadow-brand/5"
+            : "border-border bg-surface hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface-2 hover:shadow-lg"
         }`}
       >
-        <div className="h-20 w-20 flex-none overflow-hidden rounded-xl bg-surface-2">
+        <div className="h-20 w-20 flex-none overflow-hidden rounded-2xl bg-surface-2">
           {artist.avatar_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -591,7 +591,7 @@ function ListCard({
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="flex min-w-0 items-center gap-1.5 font-semibold">
+            <h3 className="flex min-w-0 items-center gap-1.5 text-[15px] font-bold tracking-tight">
               <span className="truncate">{artist.stage_name}</span>
               {artist.verified && <VerifiedBadge />}
               {artist.tier && (
@@ -633,7 +633,7 @@ function ListCard({
               )}
             </div>
             <span
-              className="flex-none font-semibold text-brand"
+              className="flex-none font-display text-lg font-extrabold tracking-tight text-brand"
               title={
                 artist.province_gage != null ? d.provincePriceTitle : undefined
               }
@@ -693,13 +693,13 @@ function ClubCard({
       <Link
         href={`/clubs/${club.id}`}
         onMouseEnter={onHover}
-        className={`flex gap-3 rounded-2xl border p-3 transition ${
+        className={`flex gap-3 rounded-2xl border p-3 transition-all duration-200 ${
           active
-            ? "border-brand bg-brand/5"
-            : "border-border bg-surface hover:border-brand/40"
+            ? "border-brand bg-brand/10 shadow-lg shadow-brand/5"
+            : "border-border bg-surface hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface-2 hover:shadow-lg"
         }`}
       >
-        <div className="h-20 w-20 flex-none overflow-hidden rounded-xl bg-surface-2">
+        <div className="h-20 w-20 flex-none overflow-hidden rounded-2xl bg-surface-2">
           {club.image_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
