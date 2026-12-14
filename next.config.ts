@@ -38,11 +38,13 @@ const nextConfig: NextConfig = {
     ]
   },
   // De marketing woont nu op de losse site (www.mygigs.nl). De app draait op
-  // app.mygigs.nl; de root gaat naar /login en de oude marketingpaden sturen we
-  // door naar de site, zodat bestaande links blijven werken.
+  // app.mygigs.nl; de oude marketingpaden sturen we door naar de site, zodat
+  // bestaande links blijven werken. De root (/) handelen we NIET hier af: dat
+  // doet app/page.tsx auth-bewust (ingelogd -> eigen home, anders -> /login).
+  // Een statische redirect zou een ingelogde gebruiker altijd naar /login
+  // sturen en zo het "opnieuw inloggen op beginscherm"-probleem veroorzaken.
   async redirects() {
     return [
-      { source: "/", destination: "/login", permanent: false },
       { source: "/word-dj", destination: "https://www.mygigs.nl/dj-worden", permanent: false },
       { source: "/zakelijk", destination: "https://www.mygigs.nl/zakelijk", permanent: false },
       { source: "/privacy", destination: "https://www.mygigs.nl/privacy", permanent: false },

@@ -1,4 +1,6 @@
 import Link from "next/link"
+import { redirect } from "next/navigation"
+import { createClient } from "@/lib/supabase/server"
 import { Logo } from "@/components/logo"
 import { LanguageSwitcher } from "@/components/language-switcher"
 import { getI18n } from "@/lib/i18n"
@@ -28,6 +30,24 @@ export default async function LoginPage({
   searchParams: SearchParams
 }) {
   const { mode, type, error, message } = await searchParams
+
+  // Al ingelogd? Dan niet de loginpagina tonen maar doorsturen naar het eigen
+  // startscherm. Vangt ook direct bezoek aan /login (bijv. uit een oude link)
+  // zodat je nooit opnieuw hoeft in te loggen terwijl je al bent ingelogd.
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (user) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .maybeSingle()
+    const role = profile?.role
+    redirect(role === "artist" || role === "both" ? "/dashboard" : "/discover")
+  }
+
   const isSignup = mode === "signup"
   const isDj = type === "dj"
   const role = isDj ? "artist" : "booker"
