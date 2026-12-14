@@ -16,7 +16,7 @@ const config: CapacitorConfig = {
   appName: "MyGigs",
   webDir: "mobile",
   server: {
-    url: "https://mygigs-app-t7ve.vercel.app",
+    url: "https://app.mygigs.nl",
     cleartext: false,
   },
   ios: {
