@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import dynamic from "next/dynamic"
 import { Stars } from "@/components/stars"
@@ -103,18 +103,6 @@ export function DiscoverClient({
 
   const recommended = Boolean(filters.rec)
 
-  // Mobiel: standaard geen DJ's in beeld, pas na 'Aanbevolen' of een filter.
-  // Start op false zodat server- en eerste client-render gelijk zijn (geen
-  // hydration-mismatch); na mount bepalen we het echte viewport.
-  const [isMobile, setIsMobile] = useState(false)
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 1023px)")
-    const update = () => setIsMobile(mq.matches)
-    update()
-    mq.addEventListener("change", update)
-    return () => mq.removeEventListener("change", update)
-  }, [])
-
   function onDistance(value: string) {
     const km = value ? Number(value) : null
     setMaxKm(km)
@@ -166,25 +154,8 @@ export function DiscoverClient({
           })
       : artists
 
-  const hasFilter =
-    Boolean(
-      filters.q ||
-        filters.city ||
-        filters.province ||
-        filters.genre ||
-        filters.equipment ||
-        filters.act ||
-        filters.minFollowers ||
-        filters.budget ||
-        filters.rating ||
-        filters.date ||
-        filters.ai,
-    ) || maxKm != null
-
-  // Mobiel + geen filter + niet 'Aanbevolen' → lege startstaat (geen DJ's op de
-  // kaart of in de lijst). Op desktop tonen we gewoon alles.
-  const gateEmpty = isMobile && !isClubs && !recommended && !hasFilter
-  const effectiveArtists = gateEmpty ? [] : shownArtists
+  // Geen startgate meer: DJ's staan meteen op de kaart en in de lijst.
+  const effectiveArtists = shownArtists
 
   const points: MapPoint[] = isClubs
     ? clubs
@@ -227,33 +198,9 @@ export function DiscoverClient({
         ? d.countDj
         : d.countDjs
   ).replace("{n}", String(count))
-  const headerLabel = gateEmpty
-    ? d.startTitle
-    : recommended
-      ? d.recommendedTitle
-      : countLabel
+  const headerLabel = recommended ? d.recommendedTitle : countLabel
 
-  const results = gateEmpty ? (
-    <div className="m-3 rounded-2xl border border-dashed border-border bg-surface p-8 text-center">
-      <p className="font-medium">{d.startTitle}</p>
-      <p className="mt-1 text-sm text-muted">{d.startHint}</p>
-      <div className="mt-3 flex flex-wrap justify-center gap-2">
-        <Link
-          href="/discover?rec=1"
-          className="rounded-full bg-brand px-4 py-1.5 text-sm font-medium text-black transition hover:bg-brand-strong"
-        >
-          ★ {d.recommended}
-        </Link>
-        <button
-          type="button"
-          onClick={() => setFiltersOpen(true)}
-          className="rounded-full border border-border px-4 py-1.5 text-sm text-muted transition hover:border-brand/50 hover:text-brand"
-        >
-          {d.filters}
-        </button>
-      </div>
-    </div>
-  ) : count === 0 ? (
+  const results = count === 0 ? (
       <div className="m-3 rounded-2xl border border-dashed border-border bg-surface p-8 text-center">
         <p className="font-medium">{isClubs ? d.noClubs : d.noDjs}</p>
         <Link
