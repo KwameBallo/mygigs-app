@@ -65,6 +65,83 @@ body {
     );
 }
 
+/* Login/aanmelden: sfeerlagen die van het scherm een hero maken i.p.v. een leeg
+   formulier - stage-light-gloed boven, vinyl-groeven onder, fijne korrel. */
+.auth-glow-a {
+  position: absolute;
+  top: -180px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 620px;
+  height: 620px;
+  max-width: 170vw;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--brand) 42%, transparent),
+    color-mix(in srgb, var(--brand) 10%, transparent) 55%,
+    transparent 72%
+  );
+}
+.auth-glow-b {
+  position: absolute;
+  top: 120px;
+  right: -160px;
+  width: 420px;
+  height: 420px;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(120, 80, 255, 0.14), transparent 70%);
+}
+.auth-rings {
+  position: absolute;
+  bottom: -280px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 760px;
+  height: 760px;
+  max-width: 200vw;
+  border-radius: 50%;
+  opacity: 0.5;
+  pointer-events: none;
+  background: repeating-radial-gradient(
+    circle at center,
+    rgba(255, 255, 255, 0.035) 0 1px,
+    transparent 1px 22px
+  );
+  -webkit-mask: radial-gradient(circle at center, #000 0 46%, transparent 62%);
+  mask: radial-gradient(circle at center, #000 0 46%, transparent 62%);
+}
+.auth-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* Glazen kaart + premium knop/tab, zelfde taal als de marketingsite. */
+.auth-card {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface-2) 75%, transparent),
+    color-mix(in srgb, var(--surface) 82%, transparent)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow:
+    0 30px 60px -30px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(14px);
+}
+.auth-cta {
+  background: linear-gradient(180deg, var(--brand-strong), var(--brand));
+  box-shadow:
+    0 14px 30px -10px color-mix(in srgb, var(--brand) 65%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.auth-tab-on {
+  background: linear-gradient(180deg, var(--brand-strong), var(--brand));
+  box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--brand) 70%, transparent);
+}
+
 /* Coverbalk bovenaan het DJ-profiel: warm oranje verloop i.p.v. een leeg vlak. */
 .profile-cover {
   background:
@@ -160,20 +237,23 @@ body {
 /* Shared form input styling. */
 .input {
   width: 100%;
-  border-radius: 0.75rem;
+  border-radius: 1rem;
   border: 1px solid var(--border);
   background: var(--surface-2);
-  padding: 0.625rem 0.875rem;
-  font-size: 0.95rem;
+  padding: 0.8rem 0.95rem;
+  font-size: 0.97rem;
   color: var(--foreground);
   outline: none;
-  transition: border-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 .input::placeholder {
   color: var(--muted);
 }
 .input:focus {
   border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 16%, transparent);
 }
 
 /* Browser-autofill in het donkere thema houden (geen spierwitte velden). */

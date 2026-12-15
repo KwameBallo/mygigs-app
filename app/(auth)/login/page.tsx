@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import { Logo } from "@/components/logo"
+import { StarMark } from "@/components/logo"
 import { LanguageSwitcher } from "@/components/language-switcher"
 import { getI18n } from "@/lib/i18n"
 import { Turnstile } from "@/components/turnstile"
@@ -74,6 +74,12 @@ export default async function LoginPage({
       ? a.loginDjSubtitle
       : a.loginSubtitle
 
+  // Hero-kop in twee kleuren: alles behalve het laatste woord in de tekstkleur,
+  // het laatste woord in merk-oranje met een punt - zelfde ritme als de site.
+  const titleWords = title.trim().split(" ")
+  const titleTail = titleWords[titleWords.length - 1]
+  const titleHead = titleWords.slice(0, -1).join(" ")
+
   const errorMap: Record<string, string> = {
     signin: a.errSignin,
     signup: a.errSignup,
@@ -89,30 +95,45 @@ export default async function LoginPage({
   const errorMsg = error ? (errorMap[error] ?? a.errGeneric) : null
 
   return (
-    <main className="relative flex flex-1 flex-col">
-      <div className="brand-glow pointer-events-none absolute inset-x-0 top-0 h-[420px]" />
+    <main className="relative flex flex-1 flex-col overflow-hidden">
+      <div className="auth-glow-a" />
+      <div className="auth-glow-b" />
+      <div className="auth-rings" />
+      <div className="auth-grain" />
       <div className="safe-py relative z-10 mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-6">
-        <div className="mb-4 flex justify-center">
+        <div className="mb-7 flex items-center justify-between">
+          <Link
+            href="/"
+            aria-label="MyGigs"
+            className="inline-flex items-center gap-2"
+          >
+            <StarMark className="h-7 w-7 text-foreground" />
+            <span className="font-display text-lg font-extrabold tracking-tight">
+              My<span className="text-brand">Gigs</span>
+            </span>
+          </Link>
           <LanguageSwitcher locale={locale} />
         </div>
-        <div className="mb-8 text-center">
-          <Logo />
-          <h1 className="mt-6 font-display text-[28px] font-extrabold leading-[1.1] tracking-tight sm:text-3xl">
-            {title}
+        <div className="mb-7">
+          <h1 className="font-display text-[34px] font-extrabold leading-[1.02] tracking-tight sm:text-[40px]">
+            {titleHead && <>{titleHead} </>}
+            <span className="text-brand">{titleTail}.</span>
           </h1>
-          <p className="mt-2.5 font-display text-sm font-bold tracking-tight text-brand">
+          <p className="mt-3 font-display text-sm font-bold tracking-tight text-brand">
             Be the star you want to be.
           </p>
-          <p className="mt-2.5 text-sm text-muted">{subtitle}</p>
+          <p className="mt-3 max-w-[300px] text-[15px] leading-relaxed text-muted">
+            {subtitle}
+          </p>
         </div>
 
         {/* Tabs: duidelijke scheiding tussen consument en DJ. */}
-        <div className="mb-6 grid grid-cols-2 gap-1 rounded-full border border-border bg-surface p-1 text-sm font-medium">
+        <div className="mb-5 grid grid-cols-2 gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1.5 text-sm font-semibold">
           <Link
             href={loginHref(isSignup, false)}
-            className={`rounded-full px-4 py-2 text-center transition ${
+            className={`rounded-full px-4 py-2.5 text-center transition ${
               !isDj
-                ? "bg-brand text-black"
+                ? "auth-tab-on text-black"
                 : "text-muted hover:text-foreground"
             }`}
           >
@@ -120,8 +141,8 @@ export default async function LoginPage({
           </Link>
           <Link
             href={loginHref(isSignup, true)}
-            className={`rounded-full px-4 py-2 text-center transition ${
-              isDj ? "bg-brand text-black" : "text-muted hover:text-foreground"
+            className={`rounded-full px-4 py-2.5 text-center transition ${
+              isDj ? "auth-tab-on text-black" : "text-muted hover:text-foreground"
             }`}
           >
             {a.tabDj}
@@ -141,7 +162,7 @@ export default async function LoginPage({
 
         <form
           action={isSignup ? signUp : signIn}
-          className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-6"
+          className="auth-card flex flex-col gap-4 rounded-[26px] p-6"
         >
           {/* De gekozen tab bepaalt de rol, geen losse rolkeuze meer. */}
           <input type="hidden" name="role" value={role} />
@@ -264,7 +285,7 @@ export default async function LoginPage({
           )}
           <button
             type="submit"
-            className="mt-2 rounded-full bg-brand px-6 py-3 font-medium text-black transition hover:bg-brand-strong"
+            className="auth-cta mt-2 rounded-full px-6 py-3.5 font-semibold text-black transition hover:brightness-105"
           >
             {isSignup ? a.submitSignup : a.submitLogin}
           </button>
