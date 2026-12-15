@@ -128,14 +128,14 @@ body {
   pointer-events: none;
   background:
     radial-gradient(
-      95% 58% at 50% -12%,
-      color-mix(in srgb, var(--brand) 17%, transparent),
-      transparent 62%
+      90% 55% at 50% -12%,
+      color-mix(in srgb, var(--brand) 13%, transparent),
+      transparent 60%
     ),
-    radial-gradient(55% 42% at 100% 3%, rgba(120, 80, 255, 0.05), transparent 55%),
+    radial-gradient(60% 45% at 100% 2%, rgba(120, 80, 255, 0.06), transparent 55%),
     radial-gradient(
       85% 60% at 0% 102%,
-      color-mix(in srgb, var(--brand) 7%, transparent),
+      color-mix(in srgb, var(--brand) 6%, transparent),
       transparent 60%
     );
 }

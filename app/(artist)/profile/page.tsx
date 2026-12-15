@@ -140,20 +140,20 @@ export default async function ProfilePage({
 
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
-      <h1 className="text-3xl font-semibold tracking-tight">
+      <h1 className="font-display text-[28px] font-extrabold tracking-tight sm:text-3xl">
         {artist ? p.titleEdit : p.titleCreate}
       </h1>
       <p className="mt-2 text-sm text-muted">{p.subtitle}</p>
 
       {artist && (
-        <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-brand/30 bg-brand/10 p-4">
-          <div className="flex items-center gap-2 text-sm font-medium text-brand">
-            <span className="flex h-2 w-2 rounded-full bg-green-400" />
+        <div className="mt-6 flex flex-wrap items-center gap-3 rounded-[22px] border border-brand/25 bg-brand/[0.08] p-4 shadow-[0_18px_44px_-28px_rgba(255,106,0,0.4)] backdrop-blur-xl">
+          <div className="flex items-center gap-2 text-sm font-semibold text-brand">
+            <span className="bk-live-dot flex h-2 w-2 rounded-full bg-green-400" />
             {p.liveBadge}
           </div>
           <Link
             href={`/artists/${artist.id}`}
-            className="ml-auto rounded-full bg-brand px-4 py-1.5 text-sm font-medium text-black transition hover:bg-brand-strong"
+            className="auth-cta ml-auto rounded-full px-4 py-1.5 text-sm font-semibold text-black transition hover:brightness-105"
           >
             {p.viewPublic}
           </Link>
@@ -162,14 +162,23 @@ export default async function ProfilePage({
 
       {/* Profielvolledigheid: alleen tonen als nog niet 100%. */}
       {artist && completePct < 100 && (
-        <div className="mt-6 rounded-2xl border border-brand/40 bg-brand/5 p-5">
-          <p className="font-semibold">{d.completeTitle}</p>
-          <p className="mt-0.5 text-sm text-muted">
-            {d.completeBody.replace("{pct}", String(completePct))}
-          </p>
-          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface-2">
+        <div className="mt-6 rounded-[26px] border border-white/10 bg-surface/70 p-5 shadow-2xl backdrop-blur-xl">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <p className="font-display text-base font-extrabold tracking-tight">
+                {d.completeTitle}
+              </p>
+              <p className="mt-0.5 text-sm text-muted">
+                {d.completeBody.replace("{pct}", String(completePct))}
+              </p>
+            </div>
+            <span className="font-display text-2xl font-extrabold tracking-tight text-brand">
+              {completePct}%
+            </span>
+          </div>
+          <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-surface-2">
             <div
-              className="h-full rounded-full bg-brand transition-all"
+              className="h-full rounded-full bg-gradient-to-r from-brand-strong to-brand transition-all"
               style={{ width: `${completePct}%` }}
             />
           </div>
@@ -189,8 +198,13 @@ export default async function ProfilePage({
       )}
 
       {artist && (
-        <section className="mt-8" data-tour="profile-billing">
-          <h2 className="text-sm font-medium">{p.billingHeading}</h2>
+        <section
+          className="mt-6 rounded-[26px] border border-white/10 bg-surface/70 p-5 shadow-2xl backdrop-blur-xl sm:p-6"
+          data-tour="profile-billing"
+        >
+          <h2 className="font-display text-lg font-extrabold tracking-tight">
+            {p.billingHeading}
+          </h2>
           <p className="mb-3 mt-0.5 text-xs text-muted">{p.billingHint}</p>
 
           {/* Uitleg KVK-inschrijving + KOR (tijdelijk) bij het opzetten als DJ. */}
@@ -216,10 +230,7 @@ export default async function ProfilePage({
               {p.billingError}
             </div>
           )}
-          <form
-            action={saveArtistBilling}
-            className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5"
-          >
+          <form action={saveArtistBilling} className="flex flex-col gap-3">
             <label className="flex flex-col gap-1.5">
               <span className="text-xs text-muted">{p.billingName}</span>
               <input
@@ -298,7 +309,7 @@ export default async function ProfilePage({
 
             <button
               type="submit"
-              className="mt-1 h-11 self-start rounded-full bg-brand px-6 font-medium text-black transition hover:bg-brand-strong"
+              className="auth-cta mt-1 h-11 self-start rounded-full px-6 font-semibold text-black transition hover:brightness-105"
             >
               {p.billingSave}
             </button>
@@ -307,8 +318,13 @@ export default async function ProfilePage({
       )}
 
       {artist && (
-        <section className="mt-8" data-tour="profile-rules">
-          <h2 className="text-sm font-medium">{p.rulesHeading}</h2>
+        <section
+          className="mt-6 rounded-[26px] border border-white/10 bg-surface/70 p-5 shadow-2xl backdrop-blur-xl sm:p-6"
+          data-tour="profile-rules"
+        >
+          <h2 className="font-display text-lg font-extrabold tracking-tight">
+            {p.rulesHeading}
+          </h2>
           <p className="mb-3 mt-0.5 text-xs text-muted">{p.rulesHint}</p>
           <div className="flex flex-col gap-4">
             <RulesAccept
@@ -326,8 +342,10 @@ export default async function ProfilePage({
       )}
 
       {artist && (
-        <section className="mt-8">
-          <h2 className="text-sm font-medium">{p.photoHeading}</h2>
+        <section className="mt-6 rounded-[26px] border border-white/10 bg-surface/70 p-5 shadow-2xl backdrop-blur-xl sm:p-6">
+          <h2 className="font-display text-lg font-extrabold tracking-tight">
+            {p.photoHeading}
+          </h2>
           <p className="mb-3 mt-0.5 text-xs text-muted">{p.photoHint}</p>
           <AvatarUploader
             userId={user.id}
@@ -338,16 +356,20 @@ export default async function ProfilePage({
       )}
 
       {artist && (
-        <section className="mt-8">
-          <h2 className="text-sm font-medium">{p.mediaHeading}</h2>
+        <section className="mt-6 rounded-[26px] border border-white/10 bg-surface/70 p-5 shadow-2xl backdrop-blur-xl sm:p-6">
+          <h2 className="font-display text-lg font-extrabold tracking-tight">
+            {p.mediaHeading}
+          </h2>
           <p className="mb-3 mt-0.5 text-xs text-muted">{p.mediaHint}</p>
           <MediaManager artistId={artist.id} userId={user.id} initial={media} />
         </section>
       )}
 
       {artist && (
-        <section className="mt-8">
-          <h2 className="text-sm font-medium">{p.forYouHeading}</h2>
+        <section className="mt-6 rounded-[26px] border border-white/10 bg-surface/70 p-5 shadow-2xl backdrop-blur-xl sm:p-6">
+          <h2 className="font-display text-lg font-extrabold tracking-tight">
+            {p.forYouHeading}
+          </h2>
           <p className="mb-3 mt-0.5 text-xs text-muted">{p.forYouHint}</p>
           <ForYouComposer userId={user.id} gigs={gigs} />
           <DjFeed
@@ -365,7 +387,13 @@ export default async function ProfilePage({
         </section>
       )}
 
-      <form action={saveArtistProfile} className="mt-8 flex flex-col gap-5">
+      <form
+        action={saveArtistProfile}
+        className="mt-6 flex flex-col gap-5 rounded-[26px] border border-white/10 bg-surface/70 p-5 shadow-2xl backdrop-blur-xl sm:p-6"
+      >
+        <h2 className="font-display text-lg font-extrabold tracking-tight">
+          {p.detailsHeading}
+        </h2>
         <Field label={p.djName} required>
           <input
             name="stage_name"
@@ -415,13 +443,15 @@ export default async function ProfilePage({
 
         {/* Genres, zoek & kies meerdere stijlen */}
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-sm font-medium">{p.genresHeading}</legend>
+          <legend className="mb-1 font-display text-lg font-extrabold tracking-tight">
+            {p.genresHeading}
+          </legend>
           <GenrePicker genres={genres} initial={selectedGenres} />
         </fieldset>
 
         {/* Apparatuur, met huurprijs per item */}
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-sm font-medium">
+          <legend className="mb-1 font-display text-lg font-extrabold tracking-tight">
             {p.equipmentHeading}
           </legend>
           <span className="-mt-1 mb-1 text-xs text-muted">
@@ -441,7 +471,7 @@ export default async function ProfilePage({
 
         {/* Prijs + bereik per provincie */}
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-sm font-medium">
+          <legend className="mb-1 font-display text-lg font-extrabold tracking-tight">
             {p.pricePerProvinceHeading}
           </legend>
           <span className="-mt-1 text-xs text-muted">
@@ -511,7 +541,7 @@ export default async function ProfilePage({
 
         <button
           type="submit"
-          className="mt-2 h-12 rounded-full bg-brand px-6 font-medium text-black transition hover:bg-brand-strong"
+          className="auth-cta mt-2 h-12 rounded-full px-6 font-semibold text-black transition hover:brightness-105"
         >
           {artist ? p.save : p.create}
         </button>
