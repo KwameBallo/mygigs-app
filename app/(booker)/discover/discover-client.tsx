@@ -247,7 +247,7 @@ export function DiscoverClient({
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[1200] px-3 pt-3">
         <div className="pointer-events-auto mx-auto flex max-w-2xl flex-col gap-2">
           <form method="get" className="flex flex-col gap-2">
-            <div data-tour="discover-search" className="flex flex-wrap items-center gap-1.5 rounded-3xl border border-border bg-surface/95 p-1.5 shadow-xl backdrop-blur">
+            <div data-tour="discover-search" className="flex flex-wrap items-center gap-1.5 rounded-3xl border border-white/10 bg-surface/80 p-1.5 shadow-2xl backdrop-blur-xl">
               <div className="flex flex-none rounded-full bg-surface-2 p-0.5">
                 <Seg label={d.segDjs} active={!isClubs && !recommended} filters={filters} clubs={false} />
                 <Seg label={d.segClubs} active={isClubs} filters={filters} clubs />
@@ -255,9 +255,9 @@ export function DiscoverClient({
               {!isClubs && (
                 <Link
                   href="/discover?rec=1"
-                  className={`flex-none rounded-full px-3 py-2 text-sm font-medium transition ${
+                  className={`flex-none rounded-full px-3 py-2 text-sm font-semibold transition ${
                     recommended
-                      ? "bg-brand text-black"
+                      ? "auth-tab-on text-black"
                       : "border border-brand/50 text-brand hover:bg-brand/10"
                   }`}
                 >
@@ -294,7 +294,7 @@ export function DiscoverClient({
               <button
                 type="submit"
                 aria-label={d.searchAria}
-                className="flex-none rounded-full bg-brand px-4 py-2 text-sm font-medium text-black transition hover:bg-brand-strong"
+                className="flex-none rounded-full auth-cta px-4 py-2 text-sm font-semibold text-black transition hover:brightness-105"
               >
                 {d.search}
               </button>
@@ -302,7 +302,7 @@ export function DiscoverClient({
 
             {/* Filters: genre + budget (server) + afstand (client, via je locatie) */}
             {!isClubs && filtersOpen && (
-              <div className="grid grid-cols-2 gap-2 rounded-2xl border border-border bg-surface/95 p-2 shadow-xl backdrop-blur sm:flex sm:flex-wrap sm:items-center">
+              <div className="grid grid-cols-2 gap-2 rounded-3xl border border-white/10 bg-surface/80 p-2 shadow-2xl backdrop-blur-xl sm:flex sm:flex-wrap sm:items-center">
                 <select
                   name="genre"
                   defaultValue={filters.genre ?? ""}
@@ -379,7 +379,7 @@ export function DiscoverClient({
                 />
                 <button
                   type="submit"
-                  className="col-span-2 rounded-full bg-brand px-4 py-2 text-sm font-medium text-black transition hover:bg-brand-strong sm:col-span-1 sm:w-auto"
+                  className="col-span-2 rounded-full auth-cta px-4 py-2 text-sm font-semibold text-black transition hover:brightness-105 sm:col-span-1 sm:w-auto"
                 >
                   {d.apply}
                 </button>
@@ -409,7 +409,7 @@ export function DiscoverClient({
                   />
                   <button
                     type="submit"
-                    className="flex-none rounded-full bg-brand px-4 py-2 text-sm font-medium text-black transition hover:bg-brand-strong"
+                    className="flex-none rounded-full auth-cta px-4 py-2 text-sm font-semibold text-black transition hover:brightness-105"
                   >
                     {d.aiSearchBtn}
                   </button>
@@ -457,7 +457,7 @@ export function DiscoverClient({
         }`}
       >
         <div
-          className={`pointer-events-auto flex flex-col overflow-hidden rounded-2xl border border-border bg-surface/95 shadow-2xl backdrop-blur ${
+          className={`pointer-events-auto flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-surface/80 shadow-2xl backdrop-blur-xl ${
             panelOpen ? "h-full" : ""
           }`}
         >
@@ -491,7 +491,7 @@ export function DiscoverClient({
 
       {/* Mobiel: onderrand-sheet met resultaten */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1100] lg:hidden">
-        <div className="pointer-events-auto mx-2 mb-2 overflow-hidden rounded-3xl border border-border bg-surface/95 shadow-2xl backdrop-blur">
+        <div className="pointer-events-auto mx-2 mb-2 overflow-hidden rounded-3xl border border-white/10 bg-surface/80 shadow-2xl backdrop-blur-xl">
           <button
             onClick={() => setSheetOpen((v) => !v)}
             className="flex w-full flex-col items-center gap-1.5 px-4 pb-2 pt-2.5"
@@ -537,8 +537,8 @@ function Seg({
   return (
     <Link
       href={href}
-      className={`rounded-full px-3 py-1.5 text-sm font-medium transition ${
-        active ? "bg-brand text-black" : "text-muted hover:text-foreground"
+      className={`rounded-full px-3 py-1.5 text-sm font-semibold transition ${
+        active ? "auth-tab-on text-black" : "text-muted hover:text-foreground"
       }`}
     >
       {label}
