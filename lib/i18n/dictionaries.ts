@@ -304,6 +304,20 @@ const nl = {
   },
   myBookings: {
     title: "Mijn boekingen",
+    subtitle: "Volg elke boeking live, van aanvraag tot optreden.",
+    segAll: "Alles",
+    segActive: "Actief",
+    segDone: "Afgerond",
+    stepRequested: "Aangevraagd",
+    stepConfirmed: "Bevestigd",
+    stepPaid: "Betaald",
+    stepPerform: "Optreden",
+    cdToday: "Vandaag",
+    cdTomorrow: "Morgen",
+    cdDaysUnit: "dagen",
+    cdPast: "Afgelopen",
+    cdDone: "Klaar",
+    cdCancelled: "Geannuleerd",
     shortlistBanner:
       "Je aanvraag is naar alle geselecteerde DJ's gestuurd. Je ziet hieronder per DJ de status.",
     paidBanner:
@@ -1142,6 +1156,20 @@ const en: typeof nl = {
   },
   myBookings: {
     title: "My bookings",
+    subtitle: "Follow every booking live, from request to performance.",
+    segAll: "All",
+    segActive: "Active",
+    segDone: "Done",
+    stepRequested: "Requested",
+    stepConfirmed: "Confirmed",
+    stepPaid: "Paid",
+    stepPerform: "Show",
+    cdToday: "Today",
+    cdTomorrow: "Tomorrow",
+    cdDaysUnit: "days",
+    cdPast: "Passed",
+    cdDone: "Done",
+    cdCancelled: "Cancelled",
     shortlistBanner:
       "Your request has been sent to all selected DJs. You can see the status per DJ below.",
     paidBanner:

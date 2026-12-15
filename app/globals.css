@@ -142,6 +142,41 @@ body {
   box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--brand) 70%, transparent);
 }
 
+/* Mijn boekingen: DJ-foto als sfeer-achtergrond + pulserende live-stip. */
+.booking-photo {
+  opacity: 0.5;
+  filter: brightness(0.55) saturate(1.1);
+}
+.booking-scrim {
+  background:
+    linear-gradient(
+      120deg,
+      rgba(7, 7, 8, 0.92) 42%,
+      rgba(7, 7, 8, 0.6) 78%,
+      rgba(7, 7, 8, 0.4)
+    ),
+    linear-gradient(0deg, rgba(7, 7, 8, 0.88), transparent 55%);
+}
+@keyframes bkPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 106, 0, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 9px rgba(255, 106, 0, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 106, 0, 0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bk-live-dot {
+    animation: bkPulse 1.6s infinite;
+  }
+  .bk-node-now {
+    animation: bkPulse 1.8s infinite;
+  }
+}
+
 /* Coverbalk bovenaan het DJ-profiel: warm oranje verloop i.p.v. een leeg vlak. */
 .profile-cover {
   background:
