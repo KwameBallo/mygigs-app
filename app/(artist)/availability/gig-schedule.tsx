@@ -84,12 +84,12 @@ export function GigSchedule({
               return (
                 <div
                   key={g.id}
-                  className="flex overflow-hidden rounded-2xl border border-border bg-surface"
+                  className="flex overflow-hidden rounded-[22px] border border-white/10 bg-surface shadow-[0_18px_40px_-28px_rgba(0,0,0,0.9)]"
                 >
                   <div className="w-1 flex-none" style={{ background: color }} />
                   <div className="flex flex-1 items-start gap-3 p-3">
-                    <div className="flex h-14 w-14 flex-none flex-col items-center justify-center rounded-xl bg-surface-2">
-                      <span className="text-lg font-semibold leading-none">
+                    <div className="flex h-14 w-14 flex-none flex-col items-center justify-center rounded-2xl bg-surface-2">
+                      <span className="font-display text-lg font-extrabold leading-none tracking-tight">
                         {day}
                       </span>
                       <span className="text-[11px] uppercase text-muted">

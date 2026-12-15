@@ -215,7 +215,7 @@ export function AvailabilityCalendar({
     new Date(d).toLocaleDateString(dateLocale, { day: "numeric", month: "short" })
 
   return (
-    <div className="rounded-2xl border border-border bg-surface p-5">
+    <div className="rounded-[26px] border border-white/10 bg-surface/80 p-5 shadow-2xl backdrop-blur-xl">
       <div className="flex items-center justify-between">
         <button
           type="button"
@@ -226,7 +226,7 @@ export function AvailabilityCalendar({
         >
           ←
         </button>
-        <span className="text-sm font-semibold">
+        <span className="font-display text-base font-extrabold tracking-tight">
           {a.months[view.m]} {view.y}
         </span>
         <button
@@ -296,7 +296,7 @@ export function AvailabilityCalendar({
       {/* Het paneel verschijnt zodra je iets hebt aangetikt en verdwijnt weer
           zodra je alles hebt doorgevoerd of de selectie leegmaakt. */}
       {pickedList.length > 0 && (
-        <div className="mt-4 rounded-xl border border-brand/40 bg-surface-2 p-4">
+        <div className="mt-4 rounded-2xl border border-brand/30 bg-surface-2/80 p-4 shadow-xl backdrop-blur-xl">
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
             <span className="text-sm font-semibold">
               {pickedList.length === 1
@@ -386,7 +386,7 @@ export function AvailabilityCalendar({
                 <button
                   type="button"
                   onClick={applyAll}
-                  className="rounded-full bg-brand px-4 py-1.5 text-xs font-semibold text-black transition hover:bg-brand-strong"
+                  className="auth-cta rounded-full px-4 py-1.5 text-xs font-semibold text-black transition hover:brightness-105"
                 >
                   {a.confirmYes}
                 </button>
@@ -445,7 +445,7 @@ export function AvailabilityCalendar({
                 type="button"
                 onClick={requestApply}
                 disabled={busy}
-                className="ml-auto rounded-full bg-brand px-5 py-2 text-xs font-semibold text-black transition hover:bg-brand-strong disabled:opacity-50"
+                className="auth-cta ml-auto rounded-full px-5 py-2 text-xs font-semibold text-black transition hover:brightness-105 disabled:opacity-50"
               >
                 {a.applySchedule}
               </button>
@@ -466,7 +466,10 @@ export function AvailabilityCalendar({
           {a.draftLegend}
         </span>
         <span className="ml-auto">
-          {availableCount} {a.daysAvailable}
+          <span className="font-display font-extrabold text-brand">
+            {availableCount}
+          </span>{" "}
+          {a.daysAvailable}
         </span>
       </div>
       <p className="mt-3 text-xs text-muted">{a.calendarHint}</p>

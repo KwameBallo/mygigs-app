@@ -26,11 +26,13 @@ export default async function AvailabilityPage() {
   if (!artist) {
     return (
       <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-16 text-center">
-        <h1 className="text-3xl font-semibold tracking-tight">{a.title}</h1>
+        <h1 className="font-display text-3xl font-extrabold tracking-tight">
+          {a.title}
+        </h1>
         <p className="mt-3 text-muted">{a.noProfile}</p>
         <Link
           href="/profile"
-          className="mt-6 inline-block rounded-full bg-brand px-6 py-2.5 font-medium text-black"
+          className="auth-cta mt-6 inline-block rounded-full px-6 py-2.5 font-semibold text-black"
         >
           {a.toProfile}
         </Link>
@@ -63,7 +65,9 @@ export default async function AvailabilityPage() {
 
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
-      <h1 className="text-3xl font-semibold tracking-tight">{a.title}</h1>
+      <h1 className="font-display text-[28px] font-extrabold tracking-tight sm:text-3xl">
+        {a.title}
+      </h1>
       <p className="mt-2 text-sm text-muted">{a.intro}</p>
 
       <div className="mt-6">
@@ -76,7 +80,7 @@ export default async function AvailabilityPage() {
 
       {booked.length > 0 && (
         <div className="mt-10">
-          <h2 className="text-xl font-semibold tracking-tight">
+          <h2 className="font-display text-xl font-extrabold tracking-tight">
             {a.scheduleTitle}
           </h2>
           <p className="mt-1 text-sm text-muted">{a.scheduleIntro}</p>

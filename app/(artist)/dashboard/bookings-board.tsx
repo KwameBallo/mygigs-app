@@ -304,7 +304,7 @@ export function BookingsBoard({ bookings }: { bookings: DashBooking[] }) {
         title={d.secDone}
         emptyText={d.emptyDone}
         items={done}
-        defaultOpen={false}
+        defaultOpen
       />
     </div>
   )
