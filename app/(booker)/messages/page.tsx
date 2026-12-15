@@ -29,11 +29,15 @@ export default async function MessagesPage() {
 
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
-      <h1 className="text-3xl font-semibold tracking-tight">{m.title}</h1>
+      <h1 className="font-display text-[28px] font-extrabold tracking-tight sm:text-3xl">
+        {m.title}
+      </h1>
 
       {conversations.length === 0 ? (
-        <div className="mt-10 rounded-2xl border border-dashed border-border bg-surface p-12 text-center">
-          <p className="text-lg font-medium">{m.emptyTitle}</p>
+        <div className="mt-10 rounded-[26px] border border-dashed border-border bg-surface p-12 text-center">
+          <p className="font-display text-lg font-extrabold tracking-tight">
+            {m.emptyTitle}
+          </p>
           <p className="mt-2 text-sm text-muted">{m.emptyBody}</p>
         </div>
       ) : (
@@ -53,9 +57,9 @@ export default async function MessagesPage() {
               <Link
                 key={c.id}
                 href={`/messages/${c.id}`}
-                className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-4 transition hover:border-brand/40"
+                className="flex items-center gap-3 rounded-[22px] border border-white/10 bg-surface p-4 shadow-[0_18px_40px_-28px_rgba(0,0,0,0.9)] transition hover:border-brand/40"
               >
-                <div className="flex h-12 w-12 flex-none items-center justify-center overflow-hidden rounded-full bg-surface-2 text-sm font-semibold text-muted">
+                <div className="flex h-12 w-12 flex-none items-center justify-center overflow-hidden rounded-2xl bg-surface-2 text-sm font-semibold text-muted">
                   {!iAmArtist && c.artist?.avatar_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img

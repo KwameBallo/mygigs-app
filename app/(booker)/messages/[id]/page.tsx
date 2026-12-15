@@ -79,7 +79,9 @@ export default async function ThreadPage({
         >
           ←
         </Link>
-        <h1 className="text-lg font-semibold">{otherName}</h1>
+        <h1 className="font-display text-lg font-extrabold tracking-tight">
+          {otherName}
+        </h1>
         {otherUserId && (
           <div className="ml-auto">
             <ReportBlock
@@ -113,10 +115,10 @@ export default async function ThreadPage({
             return (
               <div
                 key={m.id}
-                className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${
+                className={`max-w-[80%] px-4 py-2.5 text-sm shadow-[0_10px_26px_-18px_rgba(0,0,0,0.9)] ${
                   mine
-                    ? "self-end bg-brand text-black"
-                    : "self-start border border-border bg-surface"
+                    ? "self-end rounded-[20px] rounded-br-md bg-gradient-to-br from-brand-strong to-brand font-medium text-black"
+                    : "self-start rounded-[20px] rounded-bl-md border border-white/10 bg-surface-2"
                 }`}
               >
                 {m.body}
@@ -147,7 +149,7 @@ export default async function ThreadPage({
           />
           <button
             type="submit"
-            className="h-11 rounded-full bg-brand px-5 font-medium text-black transition hover:bg-brand-strong"
+            className="auth-cta h-11 rounded-full px-5 font-semibold text-black transition hover:brightness-105"
           >
             {mt.send}
           </button>
