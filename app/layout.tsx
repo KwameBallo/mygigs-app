@@ -61,6 +61,7 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${unbounded.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        <div className="app-bg" aria-hidden="true" />
         <RecoveryListener />
         <I18nProvider locale={locale} dict={t}>
           {children}
