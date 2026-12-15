@@ -4,6 +4,7 @@ import { formatEuro } from "@/lib/utils/pricing"
 import { createClient } from "@/lib/supabase/server"
 import { getI18n } from "@/lib/i18n"
 import { dict } from "./i18n"
+import { CountUpEuro } from "./count-up"
 
 export default async function EarningsPage() {
   const { locale } = await getI18n()
@@ -79,9 +80,10 @@ export default async function EarningsPage() {
           <div className="profile-cover pointer-events-none absolute inset-0 opacity-20" />
           <div className="relative">
             <p className="text-sm text-muted">{d.paidOut}</p>
-            <p className="mt-1.5 font-display text-3xl font-extrabold tracking-tight text-brand">
-              {formatEuro(paid)}
-            </p>
+            <CountUpEuro
+              value={paid}
+              className="mt-1.5 block font-display text-3xl font-extrabold tracking-tight text-brand"
+            />
           </div>
         </div>
         <div className="rounded-[26px] border border-white/10 bg-surface/80 p-5 shadow-2xl backdrop-blur-xl">
