@@ -354,20 +354,44 @@ function BookingCard({ booking: b }: { booking: DashBooking }) {
     locale === "nl" ? "," : ".",
   )} ${d.hoursUnit}`
 
-  const dayNum = new Date(b.event_date).getDate()
-  const monthShort = new Date(b.event_date).toLocaleDateString(dateLocale, {
-    month: "short",
-  })
   const time = timeRange(b.start_time, b.end_time)
   const place = [b.city, b.venue_name].filter(Boolean).join(" · ")
+  const dateShort = new Date(b.event_date).toLocaleDateString(dateLocale, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  })
 
-  const stripe = isPending
-    ? "var(--brand)"
-    : b.status === "accepted"
-      ? "#f59e0b"
-      : ["paid", "completed"].includes(b.status)
-        ? "#22c55e"
-        : "var(--border)"
+  // Afteller: Vandaag / Morgen / over N dagen / Gespeeld / Afgelopen / etc.
+  const todayMid = new Date()
+  todayMid.setHours(0, 0, 0, 0)
+  const evMid = new Date(b.event_date)
+  evMid.setHours(0, 0, 0, 0)
+  const daysUntil = Math.round((evMid.getTime() - todayMid.getTime()) / 86400000)
+  const cd: {
+    label: string
+    unit?: string
+    tone: "soon" | "normal" | "done" | "off"
+  } =
+    b.status === "cancelled"
+      ? { label: d.cdCancelled, tone: "off" }
+      : b.status === "declined"
+        ? { label: d.cdDeclined, tone: "off" }
+        : b.status === "completed"
+          ? { label: d.djStepPlayed, tone: "done" }
+          : eventEnded(b)
+            ? { label: d.cdPast, tone: "normal" }
+            : daysUntil <= 0
+              ? { label: d.cdToday, tone: "soon" }
+              : daysUntil === 1
+                ? { label: d.cdTomorrow, tone: "soon" }
+                : {
+                    label: String(daysUntil),
+                    unit: d.cdDaysUnit,
+                    tone: daysUntil <= 7 ? "soon" : "normal",
+                  }
+  const djEnroute = !!b.enroute_at && !b.checkin_at
+  const isTerminal = b.status === "declined" || b.status === "cancelled"
 
   const chevron = (
     <svg
@@ -476,159 +500,245 @@ function BookingCard({ booking: b }: { booking: DashBooking }) {
     </div>
   )
 
-  // Aanvraag = spotlight: oranje omrande kaart met acties direct zichtbaar.
+  // Aanvraag = spotlight: premium oranje kaart met acties direct zichtbaar.
   if (isPending) {
     return (
-      <div className="rounded-[22px] border border-brand/50 bg-brand/[0.07] p-4 shadow-[0_18px_44px_-26px_rgba(255,106,0,0.35)]">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-brand">
-            {d.secRequests}
-            {u ? ` · ${u.text}` : ""}
+      <div className="relative overflow-hidden rounded-[26px] border border-brand/45 p-4 shadow-[0_22px_48px_-26px_rgba(255,106,0,0.35)] sm:p-5">
+        <div className="profile-cover pointer-events-none absolute inset-0 opacity-20" />
+        <div className="relative">
+          <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-3">
+            <span className="text-xs font-semibold uppercase tracking-wider text-brand">
+              {d.secRequests}
+              {u ? ` · ${u.text}` : ""}
+            </span>
+            <span className="font-display text-base font-extrabold tracking-tight text-foreground">
+              {dateShort}
+            </span>
+          </div>
+          <div className="mt-3.5 flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h3 className="truncate text-lg font-bold tracking-tight">
+                {b.occasion ?? typeLabel}
+              </h3>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                <span className="rounded-full bg-brand/20 px-2.5 py-0.5 text-[11px] font-semibold text-brand-strong">
+                  {typeLabel}
+                </span>
+                {time && (
+                  <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-foreground/80">
+                    {time}
+                  </span>
+                )}
+              </div>
+            </div>
+            <div className="flex-none text-right">
+              <div className="font-display text-xl font-extrabold tracking-tight text-brand">
+                {formatEuro(b.gage)}
+              </div>
+              <div className="text-[10px] uppercase tracking-wide text-muted">
+                {d.yourGageLabel}
+              </div>
+            </div>
+          </div>
+          {place && (
+            <p className="mt-3 flex items-center gap-2 text-[13px] text-foreground/80">
+              <span className="text-[11px] text-brand">◉</span>
+              {place}
+            </p>
+          )}
+          <div className="mt-3.5">
+            <MiniSteps
+              status={b.status}
+              labels={[
+                d.djStepRequest,
+                d.djStepAccepted,
+                d.djStepPaid,
+                d.djStepPlayed,
+              ]}
+            />
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <form action={updateBookingStatus}>
+              <input type="hidden" name="booking_id" value={b.id} />
+              <input type="hidden" name="status" value="accepted" />
+              <button
+                type="submit"
+                className="auth-cta rounded-full px-5 py-2 text-sm font-semibold text-black transition hover:brightness-105"
+              >
+                {d.accept}
+              </button>
+            </form>
+            <form action={updateBookingStatus}>
+              <input type="hidden" name="booking_id" value={b.id} />
+              <input type="hidden" name="status" value="declined" />
+              <button
+                type="submit"
+                className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium transition hover:border-red-500/50"
+              >
+                {d.decline}
+              </button>
+            </form>
+            <button
+              type="button"
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+              className="ml-auto flex items-center gap-1 rounded-full px-3 py-2 text-xs font-medium text-muted transition hover:text-foreground"
+            >
+              {open ? d.less : d.details}
+              {chevron}
+            </button>
+          </div>
+          {open && details}
+        </div>
+      </div>
+    )
+  }
+
+  // Bevestigde en afgeronde boekingen = rijke kaart met afteller, stappenbalk
+  // en acties; details blijven inklapbaar.
+  return (
+    <div
+      className={`relative overflow-hidden rounded-[26px] border ${
+        cd.tone === "soon" && !isTerminal
+          ? "border-brand/40 shadow-[0_22px_48px_-26px_rgba(255,106,0,0.3)]"
+          : "border-white/10 shadow-[0_18px_40px_-28px_rgba(0,0,0,0.9)]"
+      } ${isTerminal || b.status === "completed" ? "opacity-80" : ""}`}
+    >
+      <div className="profile-cover pointer-events-none absolute inset-0 opacity-15" />
+      <div className="relative p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-3">
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+            {dateShort}
           </span>
-          <span className="font-display text-lg font-extrabold tracking-tight text-brand">
-            {formatEuro(b.gage)}
+          <span
+            className={`flex items-baseline gap-1.5 font-display text-lg font-extrabold tracking-tight ${
+              cd.tone === "soon"
+                ? "text-brand [text-shadow:0_0_18px_rgba(255,106,0,0.5)]"
+                : cd.tone === "done"
+                  ? "text-green-400"
+                  : cd.tone === "off"
+                    ? "text-muted"
+                    : "text-foreground"
+            }`}
+          >
+            {cd.tone === "done" && <span aria-hidden>✓</span>}
+            <span>{cd.label}</span>
+            {cd.unit && (
+              <span className="text-[11px] font-semibold text-muted">
+                {cd.unit}
+              </span>
+            )}
           </span>
         </div>
-        <p className="mt-2 font-display text-2xl font-extrabold leading-none tracking-tight">
-          {dayNum}
-          <span className="ml-1.5 text-sm font-normal text-muted">
-            {monthShort}
-            {time ? ` · ${time}` : ""}
-          </span>
-        </p>
-        <p className="mt-2 font-medium">{b.occasion ?? typeLabel}</p>
-        {place && <p className="text-sm text-muted">{place}</p>}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <form action={updateBookingStatus}>
-            <input type="hidden" name="booking_id" value={b.id} />
-            <input type="hidden" name="status" value="accepted" />
-            <button
-              type="submit"
-              className="auth-cta rounded-full px-5 py-2 text-sm font-semibold text-black transition hover:brightness-105"
-            >
-              {d.accept}
-            </button>
-          </form>
-          <form action={updateBookingStatus}>
-            <input type="hidden" name="booking_id" value={b.id} />
-            <input type="hidden" name="status" value="declined" />
-            <button
-              type="submit"
-              className="rounded-full border border-border px-4 py-2 text-sm font-medium transition hover:border-red-500/50"
-            >
-              {d.decline}
-            </button>
-          </form>
+
+        <div className="mt-3.5 flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="truncate text-lg font-bold tracking-tight">
+              {b.occasion ?? typeLabel}
+            </h3>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <StatusBadge status={b.status} />
+              {time && (
+                <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-foreground/80">
+                  {time}
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="flex-none text-right">
+            <div className="font-display text-xl font-extrabold tracking-tight text-brand">
+              {formatEuro(b.gage)}
+            </div>
+            <div className="text-[10px] uppercase tracking-wide text-muted">
+              {d.yourGageLabel}
+            </div>
+          </div>
+        </div>
+
+        {place && (
+          <p className="mt-3 flex items-center gap-2 text-[13px] text-foreground/80">
+            <span className="text-[11px] text-brand">◉</span>
+            {place}
+          </p>
+        )}
+
+        {!isTerminal && (
+          <div className="mt-3.5">
+            <MiniSteps
+              status={b.status}
+              labels={[
+                d.djStepRequest,
+                d.djStepAccepted,
+                d.djStepPaid,
+                d.djStepPlayed,
+              ]}
+            />
+          </div>
+        )}
+
+        {/* Live: DJ onderweg (verdwijnt na check-in). */}
+        {b.status === "paid" && djEnroute && (
+          <div className="mt-3 flex items-center gap-2.5 rounded-xl border border-brand/30 bg-brand/10 px-3 py-2.5 text-sm">
+            <span className="bk-live-dot h-2.5 w-2.5 flex-none rounded-full bg-brand" />
+            <span className="font-semibold">
+              {b.eta
+                ? d.enrouteEta.replace(
+                    "{eta}",
+                    new Date(b.eta).toLocaleTimeString(dateLocale, {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    }),
+                  )
+                : d.enrouteNoEta}
+            </span>
+          </div>
+        )}
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {(b.status === "accepted" || b.status === "paid") && (
+              <ChatButton id={b.id} label={d.chatClient} />
+            )}
+            {b.status === "accepted" && (
+              <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-muted">
+                {d.awaitPayment}
+              </span>
+            )}
+            {b.status === "paid" && (
+              <form action={updateBookingStatus}>
+                <input type="hidden" name="booking_id" value={b.id} />
+                <input type="hidden" name="status" value="completed" />
+                <button
+                  type="submit"
+                  className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium transition hover:border-brand/50 hover:text-brand"
+                >
+                  {d.markDone}
+                </button>
+              </form>
+            )}
+            {/* Afmelden kan tot het optreden begonnen is. Bewust zonder
+                kleur: geen knop om per ongeluk te raken. */}
+            {(b.status === "accepted" || b.status === "paid") &&
+              !eventEnded(b) && (
+                <CancelBooking
+                  bookingId={b.id}
+                  eventDate={b.event_date}
+                  startTime={b.start_time}
+                />
+              )}
+          </div>
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
-            className="ml-auto flex items-center gap-1 rounded-full px-3 py-2 text-xs font-medium text-muted transition hover:text-foreground"
+            className="flex items-center gap-1 rounded-full px-3 py-2 text-xs font-medium text-muted transition hover:text-foreground"
           >
             {open ? d.less : d.details}
             {chevron}
           </button>
         </div>
-        {open && details}
-      </div>
-    )
-  }
 
-  // Overige boekingen = kaart met status-kleurstreep, compact en inklapbaar.
-  return (
-    <div className="flex overflow-hidden rounded-[22px] border border-white/10 bg-surface shadow-[0_18px_40px_-28px_rgba(0,0,0,0.9)]">
-      <div className="w-1 flex-none" style={{ background: stripe }} />
-      <div className="min-w-0 flex-1">
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-          className="flex w-full items-center gap-3 p-3 text-left"
-        >
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="font-display text-lg font-extrabold leading-none tracking-tight">
-                {dayNum}
-                <span className="ml-1 text-[11px] font-sans font-medium uppercase text-muted">
-                  {monthShort}
-                </span>
-              </span>
-              <StatusBadge status={b.status} />
-            </div>
-            <p className="mt-1 truncate text-sm font-medium">
-              {b.occasion ?? typeLabel}
-            </p>
-            <div className="mt-1 flex flex-wrap gap-1.5">
-              {time && (
-                <span className="rounded-md bg-surface-2 px-1.5 py-0.5 text-[11px] text-muted">
-                  {time}
-                </span>
-              )}
-              {place && (
-                <span className="rounded-md bg-surface-2 px-1.5 py-0.5 text-[11px] text-muted">
-                  {place}
-                </span>
-              )}
-            </div>
-          </div>
-          <div className="flex flex-none items-center gap-2">
-            <span className="text-sm font-semibold text-brand">
-              {formatEuro(b.gage)}
-            </span>
-            {chevron}
-          </div>
-        </button>
-        {["accepted", "paid", "completed"].includes(b.status) && (
-          <div className="px-3 pb-3">
-            <MiniSteps
-              status={b.status}
-              labels={[d.djStepRequest, d.djStepAccepted, d.djStepPaid, d.djStepPlayed]}
-            />
-          </div>
-        )}
-        {open && (
-          <div className="px-3 pb-3">
-            {(b.status === "accepted" || b.status === "paid") && (
-              <div className="flex flex-wrap items-center gap-2">
-                {b.status === "accepted" && (
-                  <>
-                    <span className="rounded-full bg-surface-2 px-3 py-1.5 text-xs font-medium text-muted">
-                      {d.awaitPayment}
-                    </span>
-                    <ChatButton id={b.id} label={d.chatClient} />
-                  </>
-                )}
-                {b.status === "paid" && (
-                  <>
-                    <ChatButton id={b.id} label={d.chatClient} />
-                    <form action={updateBookingStatus}>
-                      <input type="hidden" name="booking_id" value={b.id} />
-                      <input type="hidden" name="status" value="completed" />
-                      <button
-                        type="submit"
-                        className="rounded-full border border-border px-4 py-2 text-sm font-medium transition hover:border-brand/50 hover:text-brand"
-                      >
-                        {d.markDone}
-                      </button>
-                    </form>
-                  </>
-                )}
-
-                {/* Afmelden kan tot het optreden begonnen is. Staat bewust
-                    rechts en zonder kleur: het is geen knop om per ongeluk
-                    te raken. */}
-                {!eventEnded(b) && (
-                  <CancelBooking
-                    bookingId={b.id}
-                    eventDate={b.event_date}
-                    startTime={b.start_time}
-                  />
-                )}
-              </div>
-            )}
-            {details}
-          </div>
-        )}
+        {open && <div className="mt-1">{details}</div>}
       </div>
     </div>
   )
