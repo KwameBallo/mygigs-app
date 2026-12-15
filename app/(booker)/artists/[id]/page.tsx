@@ -166,7 +166,9 @@ export default async function ArtistPage({
 
       {/* Kop: cover + overlappende profielfoto, LinkedIn-stijl. */}
       <div className="mt-4 overflow-hidden rounded-3xl border border-border bg-surface">
-          <div className="profile-cover h-28 w-full sm:h-36" />
+          <div className="profile-cover relative h-32 w-full overflow-hidden sm:h-44">
+            <div className="auth-grain" />
+          </div>
           <div className="px-5 pb-5 sm:px-6 sm:pb-6">
             <div className="-mt-12 flex items-end justify-between sm:-mt-14">
               <div className="h-24 w-24 overflow-hidden rounded-3xl border-4 border-surface bg-surface-2 sm:h-28 sm:w-28">
@@ -185,14 +187,14 @@ export default async function ArtistPage({
               </div>
               <Link
                 href={`/artists/${artist.id}/boeken`}
-                className="mb-1 rounded-full bg-brand px-6 py-2.5 text-sm font-medium text-black transition hover:bg-brand-strong"
+                className="auth-cta mb-1 rounded-full px-6 py-2.5 text-sm font-semibold text-black transition hover:brightness-105"
               >
                 {d.bookCta}
               </Link>
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              <h1 className="font-display text-[26px] font-extrabold tracking-tight sm:text-4xl">
                 {artist.stage_name}
               </h1>
               {artist.verified && (
@@ -263,17 +265,17 @@ export default async function ArtistPage({
         {/* Statistiekenbalk: vertrouwen in één oogopslag. */}
         <div className="mt-4 flex overflow-hidden rounded-2xl border border-border bg-surface">
           <div className="flex-1 px-3 py-3 text-center">
-            <div className="text-lg font-semibold">{artist.rating.toFixed(1)}★</div>
+            <div className="font-display text-xl font-extrabold tracking-tight">{artist.rating.toFixed(1)}★</div>
             <div className="text-xs text-muted">
               {artist.reviews_count} {d.statReviews}
             </div>
           </div>
           <div className="flex-1 border-l border-border px-3 py-3 text-center">
-            <div className="text-lg font-semibold">{artist.total_bookings}</div>
+            <div className="font-display text-xl font-extrabold tracking-tight">{artist.total_bookings}</div>
             <div className="text-xs text-muted">{d.statBookings}</div>
           </div>
           <div className="flex-1 border-l border-border px-3 py-3 text-center">
-            <div className="text-lg font-semibold">{tenure}</div>
+            <div className="font-display text-xl font-extrabold tracking-tight">{tenure}</div>
             <div className="text-xs text-muted">{d.tenureLabel}</div>
           </div>
         </div>
@@ -282,7 +284,7 @@ export default async function ArtistPage({
           {/* Linker kolom: inhoud */}
           <div className="flex flex-col gap-4">
             {artist.bio && (
-              <section className="rounded-2xl border border-border bg-surface p-5">
+              <section className="rounded-3xl border border-border bg-surface p-5">
                 <h2 className="text-base font-semibold tracking-tight">{d.aboutHeading}</h2>
                 <p className="mt-2 whitespace-pre-line leading-relaxed text-muted">
                   {artist.bio}
@@ -291,7 +293,7 @@ export default async function ArtistPage({
             )}
 
             {(posts.length > 0 || isOwner) && (
-              <section className="rounded-2xl border border-border bg-surface p-5">
+              <section className="rounded-3xl border border-border bg-surface p-5">
                 <h2 className="text-base font-semibold tracking-tight">
                   {t.profile.forYouHeading}
                 </h2>
@@ -316,7 +318,7 @@ export default async function ArtistPage({
             )}
 
             {media.length > 0 && (
-              <section className="rounded-2xl border border-border bg-surface p-5">
+              <section className="rounded-3xl border border-border bg-surface p-5">
                 <h2 className="text-base font-semibold tracking-tight">
                   {d.mediaHeading} <span className="text-muted">· {media.length}</span>
                 </h2>
@@ -343,7 +345,7 @@ export default async function ArtistPage({
             )}
 
             {reviews.length > 0 && (
-              <section className="rounded-2xl border border-border bg-surface p-5">
+              <section className="rounded-3xl border border-border bg-surface p-5">
                 <h2 className="text-base font-semibold tracking-tight">
                   {d.reviews} <span className="text-muted">· {artist.reviews_count}</span>
                 </h2>
@@ -368,7 +370,7 @@ export default async function ArtistPage({
 
           {/* Rechter kolom: boeken + shows */}
           <aside className="flex flex-col gap-4 lg:self-start">
-            <div className="rounded-2xl border border-border bg-surface p-5">
+            <div className="rounded-3xl border border-border bg-surface p-5">
               <h2 className="text-base font-semibold tracking-tight">
                 {d.bookHeading}
               </h2>
@@ -377,7 +379,7 @@ export default async function ArtistPage({
               </p>
               <Link
                 href={`/artists/${artist.id}/boeken`}
-                className="mt-4 block rounded-full bg-brand px-6 py-3 text-center font-medium text-black transition hover:bg-brand-strong"
+                className="auth-cta mt-4 block rounded-full px-6 py-3 text-center font-semibold text-black transition hover:brightness-105"
               >
                 {d.bookCta}
               </Link>
@@ -386,7 +388,7 @@ export default async function ArtistPage({
               </p>
             </div>
 
-            <section className="rounded-2xl border border-border bg-surface p-5">
+            <section className="rounded-3xl border border-border bg-surface p-5">
               <h2 className="text-base font-semibold tracking-tight">
                 {d.upcomingShows}
               </h2>
