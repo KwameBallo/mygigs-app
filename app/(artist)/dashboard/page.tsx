@@ -36,13 +36,13 @@ export default async function DashboardPage({
   if (!artist) {
     return (
       <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-16 text-center">
-        <h1 className="text-3xl font-semibold tracking-tight">
+        <h1 className="font-display text-3xl font-extrabold tracking-tight">
           {d.noProfileTitle}
         </h1>
         <p className="mt-3 text-muted">{d.noProfileBody}</p>
         <Link
           href="/profile"
-          className="mt-8 inline-block rounded-full bg-brand px-6 py-3 font-medium text-black transition hover:bg-brand-strong"
+          className="auth-cta mt-8 inline-block rounded-full px-6 py-3 font-semibold text-black transition hover:brightness-105"
         >
           {d.createProfile}
         </Link>
@@ -120,7 +120,7 @@ export default async function DashboardPage({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-3xl font-semibold tracking-tight">
+            <h1 className="font-display text-[26px] font-extrabold tracking-tight sm:text-3xl">
               {artist.stage_name}
             </h1>
             {myTier && (
