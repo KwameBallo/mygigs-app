@@ -6,7 +6,6 @@ import { getGenres, getDjPosts } from "@/lib/data/artists"
 import { PROVINCES } from "@/lib/utils/provinces"
 import { saveArtistProfile, saveArtistBilling } from "./actions"
 import { GenrePicker } from "./genre-picker"
-import { MediaManager } from "./media-manager"
 import { ForYouComposer, type ShareableGig } from "./for-you-composer"
 import { DjFeed } from "@/components/dj-feed"
 import { AvatarUploader } from "./avatar-uploader"
@@ -48,7 +47,6 @@ export default async function ProfilePage({
 
   let selectedGenres: number[] = []
   const rates: Record<string, number> = {}
-  let media: { id: string; url: string; kind: string; path: string | null }[] = []
   let posts: Awaited<ReturnType<typeof getDjPosts>> = []
   let gigs: ShareableGig[] = []
   let billing: {
@@ -61,18 +59,13 @@ export default async function ProfilePage({
     payout_holder: string | null
   } | null = null
   if (artist) {
-    const [{ data: ag }, { data: pr }, { data: md }, { data: bl }, feed, { data: bk }] =
+    const [{ data: ag }, { data: pr }, { data: bl }, feed, { data: bk }] =
       await Promise.all([
         supabase.from("artist_genres").select("genre_id").eq("artist_id", artist.id),
         supabase
           .from("artist_province_rates")
           .select("province, gage")
           .eq("artist_id", artist.id),
-        supabase
-          .from("artist_media")
-          .select("id, url, kind, path")
-          .eq("artist_id", artist.id)
-          .order("created_at", { ascending: false }),
         supabase
           .from("artist_billing")
           .select("invoice_name, invoice_address, kvk_number, vat_number, is_vat_registered, payout_iban, payout_holder")
@@ -91,7 +84,6 @@ export default async function ProfilePage({
       ])
     selectedGenres = (ag ?? []).map((r) => r.genre_id)
     for (const r of pr ?? []) rates[r.province] = r.gage
-    media = md ?? []
     posts = feed
     gigs = (bk ?? []).map((b) => ({
       id: b.id,
@@ -352,16 +344,6 @@ export default async function ProfilePage({
             initialUrl={artist.avatar_url}
             initials={initials}
           />
-        </section>
-      )}
-
-      {artist && (
-        <section className="mt-6 rounded-[26px] border border-white/10 bg-surface/70 p-5 shadow-2xl backdrop-blur-xl sm:p-6">
-          <h2 className="font-display text-lg font-extrabold tracking-tight">
-            {p.mediaHeading}
-          </h2>
-          <p className="mb-3 mt-0.5 text-xs text-muted">{p.mediaHint}</p>
-          <MediaManager artistId={artist.id} userId={user.id} initial={media} />
         </section>
       )}
 
