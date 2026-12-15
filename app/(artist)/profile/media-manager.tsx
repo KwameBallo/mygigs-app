@@ -63,7 +63,7 @@ export function MediaManager({
 
   return (
     <div className="flex flex-col gap-3">
-      <label className="flex w-fit cursor-pointer items-center gap-2 rounded-full border border-border bg-surface-2 px-4 py-2.5 text-sm font-medium transition hover:border-brand/50 hover:text-brand">
+      <label className="flex w-fit cursor-pointer items-center gap-2 rounded-full border border-white/10 bg-surface-2/80 px-5 py-2.5 text-sm font-semibold shadow-[0_10px_30px_-18px_rgba(0,0,0,0.9)] backdrop-blur-xl transition hover:border-brand/50 hover:text-brand">
         <input
           type="file"
           accept="image/*,video/*"
@@ -75,16 +75,29 @@ export function MediaManager({
             e.target.value = ""
           }}
         />
+        <svg
+          viewBox="0 0 16 16"
+          className="h-4 w-4 flex-none text-brand"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M8 10.5V3M8 3 5 6M8 3l3 3" />
+          <path d="M3 10.5v1.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1.5" />
+        </svg>
         {busy ? p.uploading : p.mediaUpload}
       </label>
       {error && <span className="text-xs text-red-400">{error}</span>}
 
       {items.length > 0 && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
           {items.map((m) => (
             <div
               key={m.id}
-              className="group relative overflow-hidden rounded-xl border border-border bg-surface-2"
+              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-surface-2 shadow-[0_14px_34px_-24px_rgba(0,0,0,0.9)] transition hover:border-brand/40"
             >
               {m.kind === "video" ? (
                 <video
@@ -104,7 +117,7 @@ export function MediaManager({
                 type="button"
                 onClick={() => remove(m)}
                 aria-label={p.mediaRemove}
-                className="absolute right-1.5 top-1.5 rounded-full bg-black/60 px-2 py-0.5 text-sm text-white opacity-0 transition group-hover:opacity-100"
+                className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-black/55 text-base leading-none text-white backdrop-blur-md transition hover:bg-red-500/80 group-hover:opacity-100 sm:opacity-0"
               >
                 ×
               </button>
