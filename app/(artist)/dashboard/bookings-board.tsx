@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { Fragment, useState, useTransition } from "react"
 import Link from "next/link"
 import { StatusBadge } from "@/lib/utils/status"
 import { formatEuro } from "@/lib/utils/pricing"
@@ -102,6 +102,60 @@ function timeRange(start: string | null, end: string | null) {
   const e = formatTime(end)
   if (s && e) return `${s} tot ${e}`
   return s ?? e
+}
+
+// De reis van een boeking vanuit de DJ: Aanvraag -> Geaccepteerd -> Betaald ->
+// Gespeeld. Per status is elke stap gedaan, nu of komt nog.
+function stepStates(status: string): ("done" | "now" | "future")[] {
+  switch (status) {
+    case "accepted":
+      return ["done", "done", "now", "future"]
+    case "paid":
+      return ["done", "done", "done", "now"]
+    case "completed":
+      return ["done", "done", "done", "done"]
+    default:
+      return ["now", "future", "future", "future"]
+  }
+}
+
+function MiniSteps({ status, labels }: { status: string; labels: string[] }) {
+  const states = stepStates(status)
+  return (
+    <div className="flex items-start rounded-2xl border border-white/10 bg-white/[0.05] px-3 py-2.5">
+      {labels.map((label, i) => (
+        <Fragment key={label}>
+          <div className="flex w-[52px] flex-none flex-col items-center gap-1.5">
+            <span
+              className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] ${
+                states[i] === "done"
+                  ? "bg-brand font-bold text-black"
+                  : states[i] === "now"
+                    ? "bk-node-now border-2 border-brand text-brand shadow-[0_0_0_4px_rgba(255,106,0,0.18)]"
+                    : "border-2 border-border bg-surface-2 text-muted"
+              }`}
+            >
+              {states[i] === "done" ? "✓" : i + 1}
+            </span>
+            <span
+              className={`text-center text-[9px] leading-tight ${
+                states[i] === "future" ? "text-muted" : "text-foreground"
+              }`}
+            >
+              {label}
+            </span>
+          </div>
+          {i < labels.length - 1 && (
+            <div
+              className={`mt-2.5 h-0.5 flex-1 rounded-full ${
+                states[i] === "done" ? "bg-brand" : "bg-border"
+              }`}
+            />
+          )}
+        </Fragment>
+      ))}
+    </div>
+  )
 }
 
 function SectionHeader({
@@ -425,15 +479,17 @@ function BookingCard({ booking: b }: { booking: DashBooking }) {
   // Aanvraag = spotlight: oranje omrande kaart met acties direct zichtbaar.
   if (isPending) {
     return (
-      <div className="rounded-2xl border border-brand/60 bg-brand/5 p-4">
+      <div className="rounded-[22px] border border-brand/50 bg-brand/[0.07] p-4 shadow-[0_18px_44px_-26px_rgba(255,106,0,0.35)]">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium uppercase tracking-wider text-brand">
+          <span className="text-xs font-semibold uppercase tracking-wider text-brand">
             {d.secRequests}
             {u ? ` · ${u.text}` : ""}
           </span>
-          <span className="font-semibold text-brand">{formatEuro(b.gage)}</span>
+          <span className="font-display text-lg font-extrabold tracking-tight text-brand">
+            {formatEuro(b.gage)}
+          </span>
         </div>
-        <p className="mt-2 text-2xl font-semibold leading-none">
+        <p className="mt-2 font-display text-2xl font-extrabold leading-none tracking-tight">
           {dayNum}
           <span className="ml-1.5 text-sm font-normal text-muted">
             {monthShort}
@@ -448,7 +504,7 @@ function BookingCard({ booking: b }: { booking: DashBooking }) {
             <input type="hidden" name="status" value="accepted" />
             <button
               type="submit"
-              className="rounded-full bg-brand px-5 py-2 text-sm font-medium text-black transition hover:bg-brand-strong"
+              className="auth-cta rounded-full px-5 py-2 text-sm font-semibold text-black transition hover:brightness-105"
             >
               {d.accept}
             </button>
@@ -480,7 +536,7 @@ function BookingCard({ booking: b }: { booking: DashBooking }) {
 
   // Overige boekingen = kaart met status-kleurstreep, compact en inklapbaar.
   return (
-    <div className="flex overflow-hidden rounded-2xl border border-border bg-surface">
+    <div className="flex overflow-hidden rounded-[22px] border border-white/10 bg-surface shadow-[0_18px_40px_-28px_rgba(0,0,0,0.9)]">
       <div className="w-1 flex-none" style={{ background: stripe }} />
       <div className="min-w-0 flex-1">
         <button
@@ -491,9 +547,9 @@ function BookingCard({ booking: b }: { booking: DashBooking }) {
         >
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <span className="text-lg font-semibold leading-none">
+              <span className="font-display text-lg font-extrabold leading-none tracking-tight">
                 {dayNum}
-                <span className="ml-1 text-[11px] uppercase text-muted">
+                <span className="ml-1 text-[11px] font-sans font-medium uppercase text-muted">
                   {monthShort}
                 </span>
               </span>
@@ -522,6 +578,14 @@ function BookingCard({ booking: b }: { booking: DashBooking }) {
             {chevron}
           </div>
         </button>
+        {["accepted", "paid", "completed"].includes(b.status) && (
+          <div className="px-3 pb-3">
+            <MiniSteps
+              status={b.status}
+              labels={[d.djStepRequest, d.djStepAccepted, d.djStepPaid, d.djStepPlayed]}
+            />
+          </div>
+        )}
         {open && (
           <div className="px-3 pb-3">
             {(b.status === "accepted" || b.status === "paid") && (
@@ -641,7 +705,7 @@ function LocationProof({ b }: { b: DashBooking }) {
       {canNavigate && (
         <Link
           href={`/dashboard/navigeren/${b.id}`}
-          className="mt-3 inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2 text-sm font-medium text-black transition hover:bg-brand-strong"
+          className="auth-cta mt-3 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-black transition hover:brightness-105"
         >
           <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden>
             <path d="M8 1a5 5 0 0 0-5 5c0 3.5 5 9 5 9s5-5.5 5-9a5 5 0 0 0-5-5Zm0 6.8A1.8 1.8 0 1 1 8 4.2a1.8 1.8 0 0 1 0 3.6Z" />

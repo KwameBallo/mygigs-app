@@ -473,6 +473,10 @@ const nl = {
     secRequests: "Aanvragen",
     secUpcoming: "Open",
     secDone: "Afgerond",
+    djStepRequest: "Aanvraag",
+    djStepAccepted: "Geaccepteerd",
+    djStepPaid: "Betaald",
+    djStepPlayed: "Gespeeld",
     awaitPayment: "Wacht op betaling",
     emptyOpen:
       "Geen openstaande aanvragen. Zodra een boeker je boekt, verschijnt het hier.",
@@ -1322,6 +1326,10 @@ const en: typeof nl = {
     secRequests: "Requests",
     secUpcoming: "Upcoming",
     secDone: "Completed",
+    djStepRequest: "Request",
+    djStepAccepted: "Accepted",
+    djStepPaid: "Paid",
+    djStepPlayed: "Played",
     awaitPayment: "Awaiting payment",
     emptyOpen:
       "No open requests. As soon as a booker books you, it will appear here.",
