@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react"
 import { createClient } from "@/lib/supabase/client"
 import { useT } from "@/components/i18n-provider"
-import { createDjPost, shareGigAsPost } from "./for-you-actions"
+import { createDjPost, shareGigAsPost, signVideoUpload } from "./for-you-actions"
 
 export type ShareableGig = { id: string; label: string }
 
@@ -39,6 +39,38 @@ export function ForYouComposer({
     setUploading(true)
     setError(null)
     try {
+      if (kind === "video") {
+        // Getekende upload rechtstreeks naar Cloudinary. Afspelen gebeurt als
+        // .mp4 (H.264), zodat ook iPhone-opnames (HEVC) overal spelen.
+        const sig = await signVideoUpload()
+        if (!sig) {
+          setError(p.forYouUploadFailed)
+          return
+        }
+        const form = new FormData()
+        form.append("file", file)
+        form.append("api_key", sig.apiKey)
+        form.append("timestamp", String(sig.timestamp))
+        form.append("folder", sig.folder)
+        form.append("signature", sig.signature)
+        const res = await fetch(
+          `https://api.cloudinary.com/v1_1/${sig.cloudName}/video/upload`,
+          { method: "POST", body: form },
+        )
+        if (!res.ok) {
+          setError(p.forYouUploadFailed)
+          return
+        }
+        const data = (await res.json()) as { public_id?: string }
+        if (!data.public_id) {
+          setError(p.forYouUploadFailed)
+          return
+        }
+        const previewUrl = `https://res.cloudinary.com/${sig.cloudName}/video/upload/q_auto/${data.public_id}.mp4`
+        setImage({ url: previewUrl, path: data.public_id, kind: "video" })
+        return
+      }
+
       const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_")
       const path = `${userId}/${Date.now()}-${safe}`
       const { error: upErr } = await supabase.storage
@@ -60,9 +92,13 @@ export function ForYouComposer({
     const fd = new FormData()
     fd.set("body", body)
     if (image) {
-      fd.set("image_url", image.url)
-      fd.set("image_path", image.path)
       fd.set("media_kind", image.kind)
+      if (image.kind === "video") {
+        fd.set("video_public_id", image.path)
+      } else {
+        fd.set("image_url", image.url)
+        fd.set("image_path", image.path)
+      }
     }
     startTransition(async () => {
       await createDjPost(fd)
@@ -157,6 +193,16 @@ export function ForYouComposer({
               {pending ? p.forYouPosting : p.forYouPost}
             </button>
           </div>
+          <details className="rounded-xl border border-border bg-surface-2/60 px-3 py-2">
+            <summary className="cursor-pointer text-xs font-medium text-muted transition hover:text-foreground">
+              {p.forYouRulesToggle}
+            </summary>
+            <div className="mt-2 flex flex-col gap-1.5 text-xs text-muted">
+              <p>{p.forYouRulesWhatYes}</p>
+              <p>{p.forYouRulesWhatNo}</p>
+              <p>{p.forYouRulesCheck}</p>
+            </div>
+          </details>
         </div>
       ) : (
         <div className="mt-3 flex flex-col gap-3">

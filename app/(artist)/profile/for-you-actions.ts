@@ -2,6 +2,13 @@
 
 import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
+import {
+  cloudinaryConfigured,
+  destroyCloudinaryVideo,
+  eigenCloudinaryVideo,
+  signUpload,
+  type UploadSignature,
+} from "@/lib/cloudinary"
 
 // =============================================================
 // For You page: de eigen feed van een DJ. Vrije posts (tekst + foto) en het
@@ -41,30 +48,55 @@ async function eigenArtist() {
   return { supabase, userId: user.id, artistId: artist.id }
 }
 
-// Een vrije post plaatsen: tekst, optioneel een foto. Minstens een van beide.
+// Vraagt een getekende upload aan voor een video. De folder staat vast op de
+// map van deze gebruiker, zodat niemand onder een andere map kan uploaden.
+export async function signVideoUpload(): Promise<UploadSignature | null> {
+  const ctx = await eigenArtist()
+  if (!ctx) return null
+  if (!cloudinaryConfigured()) return null
+  return signUpload(`djposts/${ctx.userId}`)
+}
+
+// Een vrije post plaatsen: tekst, optioneel een foto of video. Minstens een van
+// beide. Foto's staan in Supabase Storage, video's in Cloudinary.
 export async function createDjPost(formData: FormData) {
   const ctx = await eigenArtist()
   if (!ctx) return
   const { supabase, userId, artistId } = ctx
 
   const body = String(formData.get("body") ?? "").trim().slice(0, MAX_BODY)
-  const foto = eigenFoto(
-    userId,
-    String(formData.get("image_url") ?? "") || null,
-    String(formData.get("image_path") ?? "") || null,
-  )
-  if (!body && !foto.url) return
-
   const mediaKind = String(formData.get("media_kind") ?? "photo") === "video" ? "video" : "photo"
+
+  let imageUrl: string | null = null
+  let imagePath: string | null = null
+
+  if (mediaKind === "video") {
+    const publicId = String(formData.get("video_public_id") ?? "") || null
+    const url = eigenCloudinaryVideo(userId, publicId)
+    if (url && publicId) {
+      imageUrl = url
+      imagePath = publicId
+    }
+  } else {
+    const foto = eigenFoto(
+      userId,
+      String(formData.get("image_url") ?? "") || null,
+      String(formData.get("image_path") ?? "") || null,
+    )
+    imageUrl = foto.url
+    imagePath = foto.path
+  }
+
+  if (!body && !imageUrl) return
 
   await supabase.from("dj_posts").insert({
     artist_id: artistId,
     author_id: userId,
     kind: "post",
     body: body || null,
-    image_url: foto.url,
-    image_path: foto.path,
-    media_kind: foto.url ? mediaKind : "photo",
+    image_url: imageUrl,
+    image_path: imagePath,
+    media_kind: imageUrl ? mediaKind : "photo",
   })
 
   revalidatePath("/profile")
@@ -118,14 +150,18 @@ export async function deleteDjPost(formData: FormData) {
 
   const { data: post } = await supabase
     .from("dj_posts")
-    .select("id, image_path, author_id")
+    .select("id, image_path, media_kind, author_id")
     .eq("id", postId)
     .eq("author_id", userId)
     .maybeSingle()
   if (!post) return
 
   if (post.image_path) {
-    await supabase.storage.from("media").remove([post.image_path])
+    if (post.media_kind === "video") {
+      await destroyCloudinaryVideo(post.image_path)
+    } else {
+      await supabase.storage.from("media").remove([post.image_path])
+    }
   }
   await supabase.from("dj_posts").delete().eq("id", postId).eq("author_id", userId)
 

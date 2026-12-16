@@ -169,7 +169,7 @@ export default async function ArtistPage({
           <div className="profile-cover relative h-32 w-full overflow-hidden sm:h-44">
             <div className="auth-grain" />
           </div>
-          <div className="px-5 pb-5 sm:px-6 sm:pb-6">
+          <div className="relative z-10 px-5 pb-5 sm:px-6 sm:pb-6">
             <div className="-mt-12 flex items-end justify-between sm:-mt-14">
               <div className="h-24 w-24 overflow-hidden rounded-3xl border-4 border-surface bg-surface-2 sm:h-28 sm:w-28">
                 {artist.avatar_url ? (
@@ -264,12 +264,24 @@ export default async function ArtistPage({
 
         {/* Statistiekenbalk: vertrouwen in één oogopslag. */}
         <div className="mt-4 flex overflow-hidden rounded-2xl border border-border bg-surface">
-          <div className="flex-1 px-3 py-3 text-center">
-            <div className="font-display text-xl font-extrabold tracking-tight">{artist.rating.toFixed(1)}★</div>
-            <div className="text-xs text-muted">
-              {artist.reviews_count} {d.statReviews}
+          {reviews.length > 0 ? (
+            <a
+              href="#reviews"
+              className="flex-1 px-3 py-3 text-center transition hover:bg-surface-2"
+            >
+              <div className="font-display text-xl font-extrabold tracking-tight">{artist.rating.toFixed(1)}★</div>
+              <div className="text-xs text-brand underline-offset-2 hover:underline">
+                {artist.reviews_count} {d.statReviews}
+              </div>
+            </a>
+          ) : (
+            <div className="flex-1 px-3 py-3 text-center">
+              <div className="font-display text-xl font-extrabold tracking-tight">{artist.rating.toFixed(1)}★</div>
+              <div className="text-xs text-muted">
+                {artist.reviews_count} {d.statReviews}
+              </div>
             </div>
-          </div>
+          )}
           <div className="flex-1 border-l border-border px-3 py-3 text-center">
             <div className="font-display text-xl font-extrabold tracking-tight">{artist.total_bookings}</div>
             <div className="text-xs text-muted">{d.statBookings}</div>
@@ -345,7 +357,7 @@ export default async function ArtistPage({
             )}
 
             {reviews.length > 0 && (
-              <section className="rounded-3xl border border-border bg-surface p-5">
+              <section id="reviews" className="scroll-mt-20 rounded-3xl border border-border bg-surface p-5">
                 <h2 className="text-base font-semibold tracking-tight">
                   {d.reviews} <span className="text-muted">· {artist.reviews_count}</span>
                 </h2>

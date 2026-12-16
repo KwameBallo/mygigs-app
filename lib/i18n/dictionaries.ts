@@ -451,10 +451,6 @@ const nl = {
     funnelBooked: "Geboekt",
     conversionText:
       "Je zet {pct}% van je aanvragen om in een betaalde boeking.",
-    nudgeAgendaEmptyTitle: "Zet je agenda open",
-    nudgeAgendaEmptyBody:
-      "Je hebt geen beschikbare dagen gemarkeerd. Boekers vinden je makkelijker als je agenda gevuld is.",
-    nudgeAgendaCta: "Naar agenda",
     nudgeAgendaFullTitle: "{n} dagen beschikbaar",
     nudgeAgendaFullBody:
       "Je agenda staat open. Houd hem actueel zodat boekers de juiste data zien.",
@@ -652,6 +648,12 @@ const nl = {
     forYouEmptyOwn: "Nog niks geplaatst. Deel je eerste update.",
     forYouEmptyPublic: "Deze DJ heeft nog geen updates geplaatst.",
     forYouNoGigs: "Je hebt nog geen bevestigde optredens om te delen.",
+    forYouRulesToggle: "Wat mag ik plaatsen?",
+    forYouRulesWhatYes: "Wel: je eigen foto's en video's, je sets, je muziek en je werk.",
+    forYouRulesWhatNo:
+      "Niet: haat of discriminatie, naakt of seksueel beeld, geweld, illegale zaken, en andermans muziek, beeld of gegevens zonder toestemming.",
+    forYouRulesCheck:
+      "Boekers kunnen een post melden. Wat de huisregels overtreedt halen we weg, bij herhaling pauzeren we het profiel.",
     // Huisregels
     rulesHeading: "Huisregels",
     rulesHint:
@@ -1312,10 +1314,6 @@ const en: typeof nl = {
     funnelAccepted: "Accepted",
     funnelBooked: "Booked",
     conversionText: "You convert {pct}% of your requests into a paid booking.",
-    nudgeAgendaEmptyTitle: "Open up your calendar",
-    nudgeAgendaEmptyBody:
-      "You haven't marked any available days. Bookers find you more easily when your calendar is filled in.",
-    nudgeAgendaCta: "To calendar",
     nudgeAgendaFullTitle: "{n} days available",
     nudgeAgendaFullBody:
       "Your calendar is open. Keep it up to date so bookers see the right dates.",
@@ -1513,6 +1511,12 @@ const en: typeof nl = {
     forYouEmptyOwn: "Nothing posted yet. Share your first update.",
     forYouEmptyPublic: "This DJ hasn't posted any updates yet.",
     forYouNoGigs: "You have no confirmed gigs to share yet.",
+    forYouRulesToggle: "What can I post?",
+    forYouRulesWhatYes: "Allowed: your own photos and videos, your sets, your music and your work.",
+    forYouRulesWhatNo:
+      "Not allowed: hate or discrimination, nudity or sexual content, violence, illegal material, and anyone else's music, images or data without permission.",
+    forYouRulesCheck:
+      "Bookers can report a post. We remove anything that breaks the house rules, and pause the profile on repeat offences.",
     // House rules
     rulesHeading: "House rules",
     rulesHint: "How we work together when you play through MyGigs.",

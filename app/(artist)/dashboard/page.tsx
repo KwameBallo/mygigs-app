@@ -50,20 +50,11 @@ export default async function DashboardPage({
     )
   }
 
-  const today = new Date().toISOString().slice(0, 10)
-  const [{ data: bookings }, { count: openDays }] = await Promise.all([
-    supabase
-      .from("bookings")
-      .select("*, booker:profiles!bookings_booker_id_fkey(full_name)")
-      .eq("artist_id", artist.id)
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("artist_availability")
-      .select("id", { count: "exact", head: true })
-      .eq("artist_id", artist.id)
-      .eq("status", "available")
-      .gte("date", today),
-  ])
+  const { data: bookings } = await supabase
+    .from("bookings")
+    .select("*, booker:profiles!bookings_booker_id_fkey(full_name)")
+    .eq("artist_id", artist.id)
+    .order("created_at", { ascending: false })
 
   const list = bookings ?? []
   const dashBookings: DashBooking[] = list.map((b) => {
@@ -180,29 +171,6 @@ export default async function DashboardPage({
             gecontroleerd voordat je uitbetaald kunt worden.
           </div>
         )}
-      {connectKlaar() && artist.can_receive_payments && (
-        <div className="mt-6 flex items-center gap-2 rounded-2xl border border-green-500/40 bg-green-500/10 px-4 py-3 text-sm text-green-300">
-          <span className="h-2 w-2 rounded-full bg-green-400" /> Mollie gekoppeld,
-          je kunt uitbetaald worden.
-        </div>
-      )}
-
-      {/* Slanke aansporing: alleen als de agenda nog dicht staat (dan kom je
-          niet in beeld bij boekers). Verdiensten en cijfers staan bij Verdiensten. */}
-      {(openDays ?? 0) === 0 && (
-        <Link
-          href="/availability"
-          className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-brand/40 bg-brand/5 p-4 transition hover:border-brand/60"
-        >
-          <div className="min-w-0">
-            <p className="text-sm font-semibold">{d.nudgeAgendaEmptyTitle}</p>
-            <p className="mt-0.5 text-xs text-muted">{d.nudgeAgendaEmptyBody}</p>
-          </div>
-          <span className="flex-none rounded-full bg-brand px-4 py-2 text-sm font-medium text-black">
-            {d.nudgeAgendaCta}
-          </span>
-        </Link>
-      )}
 
       <BookingsBoard bookings={dashBookings} />
 
