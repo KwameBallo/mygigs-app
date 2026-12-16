@@ -13,7 +13,7 @@ import {
 // Server-acties voor melden en blokkeren (UGC-moderatie, Apple 1.2). Schrijven
 // via de service-role zodat we niet afhankelijk zijn van kolomrechten.
 
-const TARGETS = ["artist", "conversation", "review", "message"] as const
+const TARGETS = ["artist", "conversation", "review", "message", "post"] as const
 type Target = (typeof TARGETS)[number]
 
 export async function submitReport(input: {

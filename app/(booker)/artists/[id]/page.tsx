@@ -319,6 +319,8 @@ export default async function ArtistPage({
                   locale={locale}
                   hideHeading
                   manage={isOwner}
+                  canReport={!isOwner && !!profile}
+                  reportedUserId={artistUserId}
                   labels={{
                     heading: t.profile.forYouHeading,
                     empty: isOwner ? t.profile.forYouEmptyOwn : t.profile.forYouEmptyPublic,

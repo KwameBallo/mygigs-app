@@ -1,5 +1,6 @@
 import { deleteDjPost } from "@/app/(artist)/profile/for-you-actions"
 import type { DjPost } from "@/lib/data/artists"
+import { ReportBlock } from "@/components/report-block"
 
 export type DjFeedLabels = {
   heading: string
@@ -25,12 +26,16 @@ export function DjFeed({
   locale,
   manage = false,
   hideHeading = false,
+  canReport = false,
+  reportedUserId = null,
 }: {
   posts: DjPost[]
   labels: DjFeedLabels
   locale: "nl" | "en"
   manage?: boolean
   hideHeading?: boolean
+  canReport?: boolean
+  reportedUserId?: string | null
 }) {
   if (posts.length === 0) {
     return (
@@ -68,7 +73,7 @@ export function DjFeed({
                 )}
                 <span>{formatDate(post.created_at, locale)}</span>
               </div>
-              {manage && (
+              {manage ? (
                 <form action={deleteDjPost}>
                   <input type="hidden" name="post_id" value={post.id} />
                   <button
@@ -79,6 +84,16 @@ export function DjFeed({
                     ×
                   </button>
                 </form>
+              ) : (
+                canReport && (
+                  <ReportBlock
+                    locale={locale}
+                    targetType="post"
+                    targetId={post.id}
+                    reportedUserId={reportedUserId}
+                    showBlock={false}
+                  />
+                )
               )}
             </div>
 

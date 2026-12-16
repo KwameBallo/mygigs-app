@@ -7,7 +7,7 @@ import { submitReport, toggleBlock } from "@/lib/moderation"
 // chat. Teksten staan hier in NL en EN, dus altijd synchroon.
 
 type Locale = "nl" | "en"
-type Target = "artist" | "conversation" | "review" | "message"
+type Target = "artist" | "conversation" | "review" | "message" | "post"
 
 const REASONS = ["inappropriate", "harassment", "spam", "scam", "other"] as const
 type Reason = (typeof REASONS)[number]

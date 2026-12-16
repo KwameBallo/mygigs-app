@@ -3,7 +3,7 @@ import Link from "next/link"
 import { getProfile } from "@/lib/auth"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { getI18n } from "@/lib/i18n"
-import { setReportStatus } from "./actions"
+import { setReportStatus, deleteReportedPost } from "./actions"
 import { AdminShell, PageHead } from "../admin-shell"
 
 export const dynamic = "force-dynamic"
@@ -43,10 +43,44 @@ export default async function MeldingenPage() {
   }
   const nameOf = (id: string | null) => (id ? (nameById.get(id) ?? id.slice(0, 8)) : "-")
 
+  // Gemelde posts: haal de post + artiest op voor een voorvertoning en om de
+  // post rechtstreeks te kunnen verwijderen.
+  type PostInfo = {
+    artistId: string | null
+    body: string | null
+    imageUrl: string | null
+    mediaKind: string | null
+  }
+  const postIds = Array.from(
+    new Set(
+      list
+        .filter((r) => r.target_type === "post" && r.target_id)
+        .map((r) => r.target_id as string),
+    ),
+  )
+  const postById = new Map<string, PostInfo>()
+  if (postIds.length > 0) {
+    const { data: ps } = await admin
+      .from("dj_posts")
+      .select("id, artist_id, body, image_url, media_kind")
+      .in("id", postIds)
+    for (const p of ps ?? [])
+      postById.set(p.id, {
+        artistId: p.artist_id,
+        body: p.body,
+        imageUrl: p.image_url,
+        mediaKind: p.media_kind,
+      })
+  }
+
   const targetHref = (t: string, id: string | null) => {
     if (!id) return null
     if (t === "artist") return `/artists/${id}`
     if (t === "conversation") return `/messages/${id}`
+    if (t === "post") {
+      const a = postById.get(id)?.artistId
+      return a ? `/artists/${a}` : null
+    }
     return null
   }
 
@@ -157,6 +191,41 @@ export default async function MeldingenPage() {
                       {r.details}
                     </p>
                   )}
+                  {r.target_type === "post" &&
+                    (() => {
+                      const p = r.target_id ? postById.get(r.target_id) : undefined
+                      if (!p)
+                        return (
+                          <p className="mt-2 text-xs text-muted">
+                            {nl
+                              ? "Post niet gevonden (al verwijderd)."
+                              : "Post not found (already removed)."}
+                          </p>
+                        )
+                      return (
+                        <div className="mt-3 flex items-start gap-3 rounded-xl bg-surface-2 p-3">
+                          {p.imageUrl &&
+                            (p.mediaKind === "video" ? (
+                              <video
+                                src={p.imageUrl}
+                                muted
+                                playsInline
+                                className="h-16 w-16 flex-none rounded-lg border border-border object-cover"
+                              />
+                            ) : (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={p.imageUrl}
+                                alt=""
+                                className="h-16 w-16 flex-none rounded-lg border border-border object-cover"
+                              />
+                            ))}
+                          <p className="min-w-0 flex-1 whitespace-pre-line text-sm text-muted">
+                            {p.body || (nl ? "(geen tekst)" : "(no text)")}
+                          </p>
+                        </div>
+                      )
+                    })()}
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     {href && (
                       <Link
@@ -201,6 +270,20 @@ export default async function MeldingenPage() {
                         </button>
                       </form>
                     )}
+                    {r.target_type === "post" &&
+                      r.target_id &&
+                      postById.get(r.target_id) && (
+                        <form action={deleteReportedPost} className="ml-auto">
+                          <input type="hidden" name="post_id" value={r.target_id} />
+                          <input type="hidden" name="report_id" value={r.id} />
+                          <button
+                            type="submit"
+                            className="rounded-full border border-red-500/40 px-3 py-1.5 text-xs text-red-300 transition hover:bg-red-500/10"
+                          >
+                            {nl ? "Post verwijderen" : "Delete post"}
+                          </button>
+                        </form>
+                      )}
                   </div>
                 </li>
               )
