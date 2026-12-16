@@ -6,13 +6,13 @@ import { checkAdmin } from "./guard"
 import { AddLeadForm } from "./add-lead-form"
 import { dict } from "./i18n"
 import {
-  AdminHeader,
   Flash,
   Panel,
   StatusPill,
   sourceLabel,
   type LeadStatus,
 } from "./ui"
+import { AdminShell, PageHead } from "../admin-shell"
 
 export const dynamic = "force-dynamic"
 
@@ -71,12 +71,8 @@ export default async function AanmeldingenPage({
   }
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
-      <AdminHeader d={d} />
-
-      <main className="mx-auto w-full max-w-6xl px-4 py-6">
-        <h1 className="text-2xl font-semibold tracking-tight">{d.title}</h1>
-        <p className="mt-1 text-sm text-muted">{d.subtitle}</p>
+    <AdminShell>
+      <PageHead title={d.title} subtitle={d.subtitle} />
 
         <Flash msg={msg} d={d} />
 
@@ -164,7 +160,6 @@ export default async function AanmeldingenPage({
             </Link>
           </div>
         </div>
-      </main>
-    </div>
+    </AdminShell>
   )
 }

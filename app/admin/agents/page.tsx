@@ -1,11 +1,10 @@
-import Link from "next/link"
 import { redirect } from "next/navigation"
-import { Logo } from "@/components/logo"
 import { createAdminClient } from "@/lib/supabase/admin"
 import type { Database } from "@/types/database"
 import { checkAdmin } from "../aanmeldingen/guard"
 import { SubmitButton } from "../aanmeldingen/submit-button"
 import { zetAgent, zetProefstand, vinkAf, draaiNu } from "./actions"
+import { AdminShell, PageHead } from "../admin-shell"
 
 export const dynamic = "force-dynamic"
 
@@ -123,26 +122,17 @@ export default async function AgentsPage({
   const kritiek = gesorteerd.filter((m) => m.level === "critical").length
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-surface px-4 py-3 safe-top">
-        <Logo />
-        <Link
-          href="/admin"
-          className="rounded-full border border-border px-3 py-1.5 text-sm transition hover:border-brand/50"
-        >
-          Terug naar beheer
-        </Link>
-      </header>
-
-      <main className="mx-auto w-full max-w-4xl px-4 py-6">
-        <h1 className="text-2xl font-semibold tracking-tight">Agents</h1>
-        <p className="mt-1 text-sm text-muted">
-          {meldingen.length === 0
+    <AdminShell>
+      <PageHead
+        title="Agents"
+        subtitle={
+          meldingen.length === 0
             ? "Er staat niets open. Alles loopt."
             : kritiek > 0
               ? `${kritiek} ding${kritiek === 1 ? "" : "en"} dat nu aandacht vraagt.`
-              : `${meldingen.length} melding${meldingen.length === 1 ? "" : "en"} open.`}
-        </p>
+              : `${meldingen.length} melding${meldingen.length === 1 ? "" : "en"} open.`
+        }
+      />
 
         {bericht && (
           <div
@@ -335,7 +325,6 @@ export default async function AgentsPage({
           een fout is, en de rest blijft gewoon lopen. Elke handeling op deze
           pagina komt in het audit-log.
         </p>
-      </main>
-    </div>
+    </AdminShell>
   )
 }

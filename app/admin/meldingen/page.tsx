@@ -4,6 +4,7 @@ import { getProfile } from "@/lib/auth"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { getI18n } from "@/lib/i18n"
 import { setReportStatus } from "./actions"
+import { AdminShell, PageHead } from "../admin-shell"
 
 export const dynamic = "force-dynamic"
 
@@ -84,23 +85,15 @@ export default async function MeldingenPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-surface px-4 py-3 safe-top">
-        <h1 className="text-lg font-semibold">
-          {nl ? "Meldingen" : "Reports"}{" "}
-          <span className="ml-1 rounded-full bg-brand/15 px-2 py-0.5 text-xs text-brand">
-            {openCount} {nl ? "open" : "open"}
-          </span>
-        </h1>
-        <Link
-          href="/admin"
-          className="rounded-full border border-border px-3 py-1.5 text-sm transition hover:border-brand/50"
-        >
-          {nl ? "Terug" : "Back"}
-        </Link>
-      </header>
-
-      <main className="mx-auto w-full max-w-4xl px-4 py-6">
+    <AdminShell>
+      <PageHead
+        title={nl ? "Meldingen" : "Reports"}
+        subtitle={
+          nl
+            ? "Gemelde profielen en chats. Behandel binnen 24 uur."
+            : "Reported profiles and chats. Handle within 24 hours."
+        }
+      />
         <div className="mb-5 grid grid-cols-3 gap-3">
           <div className="rounded-2xl border border-border bg-surface p-4">
             <p className="text-2xl font-semibold">{total}</p>
@@ -214,7 +207,6 @@ export default async function MeldingenPage() {
             })}
           </ul>
         )}
-      </main>
-    </div>
+    </AdminShell>
   )
 }

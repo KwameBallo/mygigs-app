@@ -1,11 +1,10 @@
 import { redirect } from "next/navigation"
-import Link from "next/link"
 import { getProfile } from "@/lib/auth"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { formatEuro } from "@/lib/utils/pricing"
 import { getI18n } from "@/lib/i18n"
-import { Logo } from "@/components/logo"
 import { markeerUitbetaald } from "./actions"
+import { AdminShell, PageHead } from "../admin-shell"
 
 export const dynamic = "force-dynamic"
 
@@ -107,25 +106,8 @@ export default async function AdminPayoutsPage({
   }
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-surface px-4 py-3 safe-top">
-        <div className="flex items-center gap-2">
-          <Logo />
-          <span className="rounded-full border border-brand/40 bg-brand/10 px-3 py-1 text-xs font-medium text-brand">
-            {t.title}
-          </span>
-        </div>
-        <Link
-          href="/admin"
-          className="rounded-full border border-border px-3 py-1.5 text-sm transition hover:border-brand/50"
-        >
-          {t.back}
-        </Link>
-      </header>
-
-      <main className="mx-auto w-full max-w-5xl px-4 py-6">
-        <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted">{t.subtitle}</p>
+    <AdminShell>
+      <PageHead title={t.title} subtitle={t.subtitle} />
 
         {done === "ok" && (
           <div className="mt-4 rounded-xl border border-green-500/40 bg-green-500/10 px-4 py-3 text-sm text-green-300">
@@ -225,7 +207,6 @@ export default async function AdminPayoutsPage({
             </div>
           )}
         </section>
-      </main>
-    </div>
+    </AdminShell>
   )
 }

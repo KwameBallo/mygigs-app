@@ -47,6 +47,7 @@ export async function approveDjApplication(formData: FormData) {
     targetId: userId,
   })
 
+  revalidatePath("/admin/aanvragen")
   revalidatePath("/admin")
 }
 
@@ -68,7 +69,7 @@ export async function promoteToAdmin(formData: FormData) {
     .ilike("email", email)
     .maybeSingle()
   if (!target) {
-    redirect("/admin?admin=notfound")
+    redirect("/admin/gebruikers?admin=notfound")
   }
   await service.from("profiles").update({ role: "admin" }).eq("id", target.id)
 
@@ -79,7 +80,7 @@ export async function promoteToAdmin(formData: FormData) {
     targetId: target.id,
   })
 
-  redirect("/admin?admin=added")
+  redirect("/admin/gebruikers?admin=added")
 }
 
 // Een beheerder terugzetten naar organisator. Je kunt jezelf niet verwijderen
@@ -100,7 +101,7 @@ export async function revokeAdmin(formData: FormData) {
     targetId: userId,
   })
 
-  revalidatePath("/admin")
+  revalidatePath("/admin/gebruikers")
 }
 
 export async function rejectDjApplication(formData: FormData) {
@@ -126,5 +127,6 @@ export async function rejectDjApplication(formData: FormData) {
     targetId: userId,
   })
 
+  revalidatePath("/admin/aanvragen")
   revalidatePath("/admin")
 }
