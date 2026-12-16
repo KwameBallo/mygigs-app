@@ -29,6 +29,10 @@ function buildCsp(nonce: string) {
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ${TURNSTILE}${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
+    // Video/audio komt van Cloudinary (res.cloudinary.com) en Supabase Storage.
+    // Zonder eigen media-src valt dit terug op default-src 'self' en wordt elke
+    // externe video geblokkeerd.
+    "media-src 'self' data: blob: https:",
     "font-src 'self' data:",
     `connect-src 'self' https: wss:${isDev ? " ws:" : ""}`,
     `frame-src 'self' ${TURNSTILE}`,
