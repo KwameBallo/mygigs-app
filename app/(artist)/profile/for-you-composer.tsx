@@ -52,6 +52,7 @@ export function ForYouComposer({
         form.append("api_key", sig.apiKey)
         form.append("timestamp", String(sig.timestamp))
         form.append("folder", sig.folder)
+        form.append("eager", sig.eager)
         form.append("signature", sig.signature)
         const res = await fetch(
           `https://api.cloudinary.com/v1_1/${sig.cloudName}/video/upload`,

@@ -23,21 +23,29 @@ export type UploadSignature = {
   apiKey: string
   timestamp: number
   folder: string
+  eager: string
   signature: string
 }
 
-// Tekent een signed upload. We tekenen alleen folder + timestamp, dus de browser
-// moet exact die twee meesturen (plus api_key, signature en het bestand). Door
-// de folder vast te zetten op de map van deze gebruiker kan niemand onder een
-// andere map uploaden.
+// De omzetting die we willen: mp4 (H.264) met automatische kwaliteit. Zelfde
+// transformatie als de afspeel-URL, zodat de eager-versie meteen die URL vult.
+const EAGER = "q_auto/mp4"
+
+// Tekent een signed upload. We tekenen eager + folder + timestamp, dus de
+// browser moet exact die meesturen (plus api_key, signature en het bestand).
+// Door de folder vast te zetten op de map van deze gebruiker kan niemand onder
+// een andere map uploaden. Door eager te sturen zet Cloudinary de video al bij
+// het uploaden om naar mp4/H.264, zodat de eerste weergave (vooral op iOS, dat
+// byte-ranges eist) niet op een nog-genererende stream valt.
 export function signUpload(folder: string): UploadSignature {
   const timestamp = Math.floor(Date.now() / 1000)
-  const toSign = `folder=${folder}&timestamp=${timestamp}`
+  // Params alfabetisch gesorteerd tekenen: eager, folder, timestamp.
+  const toSign = `eager=${EAGER}&folder=${folder}&timestamp=${timestamp}`
   const signature = crypto
     .createHash("sha1")
     .update(toSign + SECRET)
     .digest("hex")
-  return { cloudName: CLOUD, apiKey: KEY, timestamp, folder, signature }
+  return { cloudName: CLOUD, apiKey: KEY, timestamp, folder, eager: EAGER, signature }
 }
 
 // De afspeel-URL: forceer .mp4 met automatische kwaliteit. Een HEVC-bron wordt
