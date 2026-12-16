@@ -405,20 +405,12 @@ export default async function BookingsPage({
                             </button>
                           </form>
                         )}
-                        {b.booking_type === "zakelijk" && (
-                          <Link
-                            href={`/bookings/${b.id}/invoice`}
-                            className="rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs text-muted backdrop-blur-sm transition hover:text-foreground"
-                          >
-                            {m.invoice}
-                          </Link>
-                        )}
                         {invoiceByBooking.get(b.id) && (
                           <Link
                             href={`/invoices/${invoiceByBooking.get(b.id)}`}
                             className="rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs text-muted backdrop-blur-sm transition hover:text-foreground"
                           >
-                            {m.djInvoice}
+                            {m.invoice}
                           </Link>
                         )}
                         {(b.status === "paid" || b.status === "completed") &&

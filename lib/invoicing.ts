@@ -63,22 +63,32 @@ export async function generateInvoicesForBooking(bookingId: string) {
     const equip = Array.isArray(booking.equipment_items)
       ? (booking.equipment_items as { item: string; price: number }[])
       : []
-    const equipTotal = equip.reduce((s, e) => s + (Number(e.price) || 0), 0)
-    const perfNet = Number(booking.gage)
-    const saleNet = r2(perfNet + equipTotal)
-    const saleVat = djVatRegistered ? r2(saleGross - saleNet) : 0
+    const perfPrice = Number(booking.gage)
+    const description =
+      `Optreden${artist?.stage_name ? ` ${artist.stage_name}` : ""}` +
+      (booking.occasion ? ` (${booking.occasion})` : "")
     const saleNote: string | null = djVatRegistered ? null : KOR_NOTE
     const recipientName = isBusiness
       ? booking.company_name || booker?.full_name || "Klant"
       : booker?.full_name || "Particuliere klant"
-    const description =
-      `Optreden${artist?.stage_name ? ` ${artist.stage_name}` : ""}` +
-      (booking.occasion ? ` (${booking.occasion})` : "")
-    // Regelitems: het optreden + elke apparatuurregel; samen = saleNet.
+
+    // Btw-logica per situatie:
+    // - Zakelijk + btw-plichtig: de btw komt BOVENOP het bedrag (total = net*1,21),
+    //   dus de regels zijn de kale bedragen en btw = total - net.
+    // - Particulier + btw-plichtig: de consumentenprijs is INCL. btw; die moet uit
+    //   de prijs gehaald worden, dus de regels tonen we excl. btw (prijs / 1,21).
+    // - KOR (niet btw-plichtig): geen btw, de regels zijn de kale bedragen.
+    const inclVat = djVatRegistered && !isBusiness
+    const exVat = (amt: number) => r2(amt / (1 + VAT_RATE))
     const lineItems = [
-      { description, amount: perfNet },
-      ...equip.map((e) => ({ description: e.item, amount: Number(e.price) || 0 })),
+      { description, amount: inclVat ? exVat(perfPrice) : perfPrice },
+      ...equip.map((e) => ({
+        description: e.item,
+        amount: inclVat ? exVat(Number(e.price) || 0) : Number(e.price) || 0,
+      })),
     ]
+    const saleNet = r2(lineItems.reduce((s, li) => s + li.amount, 0))
+    const saleVat = djVatRegistered ? r2(saleGross - saleNet) : 0
 
     const { data: saleNumber } = await admin.rpc("next_invoice_number", {
       p_scope: `dj_sale:${booking.artist_id}`,

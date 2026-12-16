@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
+import { logAudit } from "@/lib/audit"
 import { getI18n } from "@/lib/i18n"
 import { formatEuro, formatPercent } from "@/lib/utils/pricing"
 import { StarMark } from "@/components/logo"
@@ -26,6 +27,16 @@ export default async function InvoicePage({
     .eq("id", id)
     .maybeSingle()
   if (!inv) notFound()
+
+  // Toegang tot een factuur loggen (AVG/ISO: uitgifte EN inzage registreren).
+  // Best-effort; mag de weergave nooit blokkeren. Geen PII in de logregel.
+  await logAudit({
+    actorId: user.id,
+    action: "invoice.viewed",
+    targetType: "invoice",
+    targetId: id,
+    metadata: { kind: inv.kind },
+  })
 
   const { locale } = await getI18n()
   const d = dict[locale]
