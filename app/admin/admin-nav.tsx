@@ -97,7 +97,7 @@ export function AdminNav({
         onClick={close}
         className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${
           active
-            ? "bg-brand/15 text-foreground"
+            ? "bg-[linear-gradient(90deg,rgba(255,106,0,.16),rgba(255,106,0,.04))] text-foreground"
             : "text-muted hover:bg-surface-2 hover:text-foreground"
         }`}
       >
@@ -124,7 +124,7 @@ export function AdminNav({
     <div className="flex min-h-dvh">
       {/* Zijbalk / off-canvas op mobiel */}
       <aside
-        className={`fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-border bg-surface transition-transform md:sticky md:top-0 md:z-10 md:h-dvh md:w-60 md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-border bg-[linear-gradient(180deg,#121216,#0d0d10)] transition-transform md:sticky md:top-0 md:z-10 md:h-dvh md:w-60 md:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >

@@ -31,9 +31,11 @@ export function Panel({
 
 export function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-3">
-      <p className="text-xs text-muted">{label}</p>
-      <p className="mt-1 text-xl font-semibold tracking-tight">{value}</p>
+    <div className="rounded-2xl border border-border bg-surface p-3.5">
+      <p className="text-[11px] text-muted">{label}</p>
+      <p className="mt-1.5 font-display text-xl font-bold tracking-tight">
+        {value}
+      </p>
     </div>
   )
 }

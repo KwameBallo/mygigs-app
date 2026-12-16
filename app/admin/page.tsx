@@ -14,6 +14,29 @@ import { Metric, Panel } from "./admin-ui"
 
 export const dynamic = "force-dynamic"
 
+const ACT_ICONS: Record<string, string> = {
+  applications: "M4 4h12l4 4v12H4zM14 4v5h5",
+  reports: "M4 21V4h12l-2 4 2 4H6",
+  payouts: "M3 6h18v12H3zM3 10h18M7 15h4",
+}
+
+function ActIcon({ name }: { name: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={ACT_ICONS[name]} />
+    </svg>
+  )
+}
+
 export default async function AdminOverviewPage() {
   const profile = await getProfile()
   if (!profile || profile.role !== "admin") redirect("/admin/login")
@@ -103,18 +126,21 @@ export default async function AdminOverviewPage() {
   const actions = [
     {
       href: "/admin/aanvragen",
+      icon: "applications" as const,
       count: openApplications,
       title: d.actionApplications,
       cta: d.actionHandle,
     },
     {
       href: "/admin/meldingen",
+      icon: "reports" as const,
       count: openReports,
       title: d.actionReports,
       cta: d.actionView,
     },
     {
       href: "/admin/uitbetalingen",
+      icon: "payouts" as const,
       count: openPayouts,
       title: d.actionPayouts,
       cta: d.actionPay,
@@ -138,28 +164,36 @@ export default async function AdminOverviewPage() {
       )}
 
       {/* Vraagt actie */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">
+        {d.needsAction}
+      </p>
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
         {actions.map((a) => (
           <Link
             key={a.href}
             href={a.href}
-            className="flex flex-col gap-3 rounded-2xl border border-brand/35 bg-brand/[0.06] p-4 transition hover:border-brand"
+            style={{
+              backgroundImage:
+                "radial-gradient(120% 90% at 100% 0%, rgba(255,106,0,.10), transparent 60%)",
+            }}
+            className="group relative overflow-hidden rounded-2xl border border-border bg-surface p-[18px] transition hover:-translate-y-0.5 hover:border-brand/60"
           >
-            <div className="flex items-center justify-between">
-              <span className="text-3xl font-extrabold tracking-tight">
-                {a.count}
-              </span>
-              <span className="text-xs font-semibold text-brand">
-                {a.cta} →
-              </span>
-            </div>
-            <span className="text-sm font-medium">{a.title}</span>
+            <span className="mb-3.5 flex h-9 w-9 items-center justify-center rounded-xl bg-brand/10 text-brand">
+              <ActIcon name={a.icon} />
+            </span>
+            <span className="block font-display text-[34px] font-extrabold leading-none tracking-tight">
+              {a.count}
+            </span>
+            <span className="mt-1.5 block text-sm text-muted">{a.title}</span>
+            <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-brand">
+              {a.cta} →
+            </span>
           </Link>
         ))}
       </div>
 
       {/* KPI's */}
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Metric label={d.metricUsers} value={String(users.length)} />
         <Metric label={d.metricDjs} value={String(artistCount)} />
         <Metric label={d.metricBookings} value={String(bookings.length)} />
