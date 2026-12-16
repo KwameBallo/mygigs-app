@@ -14,8 +14,10 @@ Dit document is de bron. De korte versie staat in de app bij het plaatsen
 1. **App Store.** Apple eist voor een app met door gebruikers geplaatste
    content (richtlijn 1.2) vier dingen: een manier om aanstootgevende content te
    filteren, een knop om te melden, het binnen 24 uur kunnen weghalen van een
-   melding, en het kunnen blokkeren van een gebruiker. Zonder dit komt de app er
-   niet door. Zie `appstore-submission` in het geheugen.
+   melding, en het kunnen blokkeren van een gebruiker. Dit is al gebouwd voor
+   profielen en chats (melden, blokkeren, `/admin/meldingen`); de app is er
+   op 15 december 2026 mee goedgekeurd. Deze contentregels maken expliciet
+   wat wel en niet mag, en breiden het later uit naar losse posts.
 2. **Aansprakelijkheid.** Plaatst een DJ andermans muziek, beeld of een foto van
    een herkenbaar persoon zonder recht, dan is dat een risico voor de DJ en voor
    MyGigs. De regels maken expliciet dat alleen eigen materiaal mag.
@@ -69,23 +71,26 @@ Drie lagen. Laag 1 en 2 bestaan al, laag 3 is het werk dat nog open staat.
 
 ### Laag 2: melden en blokkeren (bestaat)
 
-- Een boeker kan een DJ-profiel **melden** en **blokkeren** (`ReportBlock`,
-  `blocksByViewer`). Een blokkade werkt direct: de boeker ziet die DJ niet meer.
-- Dit is de reactieve laag en dekt Apple's minimum voor melden en blokkeren.
+- Een boeker kan een DJ-profiel en een chat **melden** en een DJ **blokkeren**
+  (`ReportBlock`, `lib/moderation.ts`, `blocksByViewer`). Een blokkade werkt
+  direct: de boeker ziet die DJ niet meer.
+- Er is een **admin-wachtrij** op `/admin/meldingen`: alle meldingen met
+  categorie-telling, plus een support-alert per melding en een automatische
+  bevestigingsmail naar de melder. Tabellen `reports` + `user_blocks`
+  (migratie 0050).
+- Samen dekt dit Apple's minimum (melden, blokkeren, en als team kunnen
+  handelen binnen 24 uur). Zie ook [[mygigs-appstore-submission]] in het
+  geheugen.
 
-**Gat:** er is nog geen meldknop op een losse **post** in For You, alleen op het
-profiel. Zie laag 3.
+### Laag 3: per-post, de fijnmazige laag (nog te bouwen)
 
-### Laag 3: afhandeling door ons (nog te bouwen)
+De moderatie werkt nu op het niveau van een profiel of een chat. Wat nog
+ontbreekt is melden en handelen op een **losse For You-post**:
 
-Dit is wat nog ontbreekt en wat Apple's "binnen 24 uur handelen" waarmaakt:
-
-- **Een meldknop per post**, niet alleen per profiel.
-- **Een admin-wachtrij**: alle meldingen op een rij, met de post erbij, en per
-  melding de knoppen "post verwijderen" en "gebruiker pauzeren". Een post
-  verwijderen bestaat al als actie (`deleteDjPost`), maar alleen voor de eigenaar
-  zelf; de admin-variant moet erbij.
-- **Een vaste afhandeltijd** van 24 uur, zodat de belofte aan Apple klopt.
+- **Een meldknop op een losse post** in de feed, niet alleen op het profiel.
+- **Een post uit de admin kunnen verwijderen.** De eigenaar kan dat al
+  (`deleteDjPost`); de admin-variant vanuit `/admin/meldingen` moet erbij, zodat
+  een gemelde post direct weg kan.
 - Later pas, als het volume groeit: automatische beeld- en videocontrole via een
   moderatie-API, vóór een post live gaat. Nu niet nodig.
 
@@ -102,11 +107,11 @@ Dit is wat nog ontbreekt en wat Apple's "binnen 24 uur handelen" waarmaakt:
 
 ## Wat er gebouwd moet worden
 
-In volgorde van wat Apple nodig heeft:
+Het moderatiesysteem (melden, blokkeren, `/admin/meldingen`) staat al. Wat nog
+open is:
 
-1. Meldknop op een losse For You-post (niet alleen op het profiel).
-2. Admin-wachtrij voor meldingen: melding zien, post verwijderen, gebruiker
-   pauzeren, binnen 24 uur.
+1. Meldknop op een losse For You-post (nu alleen op profiel en chat).
+2. Een gemelde post vanuit `/admin/meldingen` kunnen verwijderen.
 3. `/voorwaarden`- en `/privacy`-pagina's die echt bestaan, met deze
-   contentregels erin.
+   contentregels erin (nu alleen gelinkt vanaf login en instellingen).
 4. Optioneel later: automatische contentcontrole vóór plaatsing.
