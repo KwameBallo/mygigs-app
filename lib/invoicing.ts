@@ -3,13 +3,14 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { logAudit } from "@/lib/audit"
 import { VAT_RATE } from "@/lib/utils/pricing"
 
-// MyGigs als afzender van de commissie-factuur (placeholder-gegevens; vervang
-// door de echte KvK/btw zodra bekend).
+// MyGigs als afzender van de commissie-factuur. KvK is bevestigd; btw-nummer,
+// bedrijfsnaam en adres nog placeholder tot bevestigd (fiscaal: pas geldig als
+// ook het btw-nummer echt is).
 const MYGIGS = {
   name: "MyGigs B.V.",
   address: "Amsterdam, Nederland",
   vat: "NL000000000B00",
-  kvk: "00000000",
+  kvk: "42174735",
 }
 
 const KOR_NOTE = "Kleineondernemersregeling, geen btw in rekening gebracht."
