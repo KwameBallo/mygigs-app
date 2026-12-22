@@ -7,9 +7,7 @@ const nl = {
   pendingAfter:
     ". Zodra een beheerder deze goedkeurt, kun je je DJ-profiel aanmaken en boekingen ontvangen. Je krijgt hier bericht van.",
   rejectedNotice:
-    "Je vorige aanvraag is afgewezen. Je kunt opnieuw indienen met meer toelichting.",
-  motivationLabel: "Motivatie (optioneel)",
-  motivationPlaceholder: "Vertel kort over je ervaring, stijl en apparatuur...",
+    "Je vorige aanvraag is afgewezen. Je kunt opnieuw indienen.",
   submit: "Aanvraag versturen",
   formHint:
     "Na goedkeuring word je DJ en kun je je profiel aanmaken. Je kunt daarnaast gewoon evenementen blijven boeken.",
@@ -24,9 +22,7 @@ const en: typeof nl = {
   pendingAfter:
     ". As soon as an administrator approves it, you can create your DJ profile and receive bookings. You'll be notified here.",
   rejectedNotice:
-    "Your previous application was rejected. You can resubmit with more details.",
-  motivationLabel: "Motivation (optional)",
-  motivationPlaceholder: "Tell us briefly about your experience, style and equipment...",
+    "Your previous application was rejected. You can resubmit.",
   submit: "Submit application",
   formHint:
     "Once approved you become a DJ and can create your profile. You can also keep booking events as usual.",

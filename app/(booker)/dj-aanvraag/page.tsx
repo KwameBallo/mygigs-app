@@ -58,15 +58,6 @@ function ApplyForm({ d }: { d: (typeof dict)["nl"] }) {
       action={applyForDj}
       className="mt-6 flex flex-col gap-4 rounded-2xl border border-border bg-surface p-6"
     >
-      <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium">{d.motivationLabel}</span>
-        <textarea
-          name="motivation"
-          rows={4}
-          placeholder={d.motivationPlaceholder}
-          className="input resize-none"
-        />
-      </label>
       <button
         type="submit"
         className="self-start rounded-full bg-brand px-6 py-3 font-medium text-black transition hover:bg-brand-strong"

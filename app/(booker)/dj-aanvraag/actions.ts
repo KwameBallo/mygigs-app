@@ -8,9 +8,7 @@ import { rateLimit } from "@/lib/ratelimit"
 
 // Een organisator vraagt aan om DJ te worden. De aanvraag komt op 'pending';
 // een beheerder keurt goed/af. Zelf-goedkeuring is niet mogelijk (rol staat vast).
-export async function applyForDj(formData: FormData) {
-  const motivation = String(formData.get("motivation") ?? "").trim() || null
-
+export async function applyForDj(_formData: FormData) {
   const supabase = await createClient()
   const {
     data: { user },
@@ -48,7 +46,6 @@ export async function applyForDj(formData: FormData) {
       .from("dj_applications")
       .update({
         status: "pending",
-        motivation,
         reviewed_by: null,
         reviewed_at: null,
         created_at: new Date().toISOString(),
@@ -57,7 +54,7 @@ export async function applyForDj(formData: FormData) {
   } else {
     await admin
       .from("dj_applications")
-      .insert({ user_id: user.id, motivation, status: "pending" })
+      .insert({ user_id: user.id, status: "pending" })
   }
 
   revalidatePath("/dj-aanvraag")
