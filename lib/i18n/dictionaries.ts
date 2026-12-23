@@ -56,7 +56,7 @@ const nl = {
   auth: {
     signupDjTitle: "Word DJ op MyGigs",
     signupTitle: "Maak je account",
-    loginTitle: "Welkom terug",
+    loginTitle: "Welkom",
     signupDjSubtitle: "Maak een DJ-profiel aan, toon je demo's en word geboekt.",
     signupSubtitle: "Ontdek feesten en boek DJ's voor je eigen event.",
     loginDjSubtitle: "Log in op je DJ-account.",
@@ -926,7 +926,7 @@ const en: typeof nl = {
   auth: {
     signupDjTitle: "Become a DJ on MyGigs",
     signupTitle: "Create your account",
-    loginTitle: "Welcome back",
+    loginTitle: "Welcome",
     signupDjSubtitle: "Create a DJ profile, show your demos and get booked.",
     signupSubtitle: "Discover events and book DJs for your own event.",
     loginDjSubtitle: "Log in to your DJ account.",
